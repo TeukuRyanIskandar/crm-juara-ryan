@@ -5,10 +5,10 @@ import {
   signOut as firebaseSignOut,
   type User as FirebaseUser,
 } from 'firebase/auth'
-import { doc, getDoc, setDoc, updateDoc } from 'firebase/firestore'
 import type { FirebaseConnection } from '../firebase'
+import { createUser, getUser, updateUser } from '../db/users'
 import { isRole, type Role } from '../domain/roles'
-import { BOOTSTRAP_ADMIN_EMAIL, USERS_COLLECTION } from './constants'
+import { BOOTSTRAP_ADMIN_EMAIL } from './constants'
 
 export interface AppUser {
   email: string
@@ -56,15 +56,6 @@ const INITIAL_STATE: AuthState = {
 
 type AccountStatus = 'active' | 'pending' | 'inactive'
 
-interface UserDocRecord {
-  email: string
-  name?: string
-  role?: unknown
-  status?: AccountStatus
-  cawangan?: string
-  photoURL?: string
-}
-
 function isPopupClosedError(error: unknown): boolean {
   return typeof error === 'object' && error !== null && 'code' in error && error.code === 'auth/popup-closed-by-user'
 }
@@ -84,11 +75,10 @@ async function rejectSignIn(
 
 async function loadOrProvisionUser(firebase: FirebaseConnection, fbUser: FirebaseUser) {
   const email = (fbUser.email ?? '').trim().toLowerCase()
-  const userRef = doc(firebase.db, USERS_COLLECTION, email)
-  let snap = await getDoc(userRef)
+  let user = await getUser(firebase.db, email)
 
-  if (!snap.exists() && email === BOOTSTRAP_ADMIN_EMAIL) {
-    await setDoc(userRef, {
+  if (!user && email === BOOTSTRAP_ADMIN_EMAIL) {
+    await createUser(firebase.db, email, {
       email,
       name: fbUser.displayName || 'Admin',
       role: 'superadmin',
@@ -97,13 +87,13 @@ async function loadOrProvisionUser(firebase: FirebaseConnection, fbUser: Firebas
       createdAt: new Date().toISOString(),
       bootstrap: true,
     })
-    snap = await getDoc(userRef)
-  } else if (snap.exists() && email === BOOTSTRAP_ADMIN_EMAIL && (snap.data() as UserDocRecord)?.role !== 'superadmin') {
-    await updateDoc(userRef, { role: 'superadmin' }).catch(() => {})
-    snap = await getDoc(userRef)
+    user = await getUser(firebase.db, email)
+  } else if (user && email === BOOTSTRAP_ADMIN_EMAIL && user.role !== 'superadmin') {
+    await updateUser(firebase.db, email, { role: 'superadmin' }).catch(() => {})
+    user = await getUser(firebase.db, email)
   }
 
-  return { email, userRef, snap }
+  return { email, user }
 }
 
 export function AuthProvider({
@@ -125,9 +115,9 @@ export function AuthProvider({
       }
 
       try {
-        const { email, userRef, snap } = await loadOrProvisionUser(firebase, fbUser)
+        const { email, user: userDoc } = await loadOrProvisionUser(firebase, fbUser)
 
-        if (!snap.exists()) {
+        if (!userDoc) {
           setState({
             status: 'unregistered',
             user: null,
@@ -137,9 +127,9 @@ export function AuthProvider({
           return
         }
 
-        const data = snap.data() as UserDocRecord
+        const status = userDoc.status as AccountStatus | undefined
 
-        if (data.status === 'pending') {
+        if (status === 'pending') {
           await rejectSignIn(firebase, setState, {
             tone: 'warn',
             title: 'Menunggu kelulusan',
@@ -148,7 +138,7 @@ export function AuthProvider({
           return
         }
 
-        if (data.status === 'inactive') {
+        if (status === 'inactive') {
           await rejectSignIn(firebase, setState, {
             tone: 'error',
             title: 'Akses dinyahaktifkan',
@@ -157,7 +147,7 @@ export function AuthProvider({
           return
         }
 
-        await updateDoc(userRef, { uid: fbUser.uid, lastLogin: new Date().toISOString() }).catch(() => {})
+        await updateUser(firebase.db, email, { uid: fbUser.uid, lastLogin: new Date().toISOString() }).catch(() => {})
 
         setState({
           status: 'authenticated',
@@ -165,11 +155,11 @@ export function AuthProvider({
           gateMessage: null,
           user: {
             email,
-            name: data.name || email,
-            role: isRole(data.role) ? data.role : 'agent',
+            name: (userDoc.name as string | undefined) || email,
+            role: isRole(userDoc.role) ? userDoc.role : 'agent',
             uid: fbUser.uid,
-            cawangan: data.cawangan ?? '',
-            photoURL: data.photoURL || fbUser.photoURL || '',
+            cawangan: (userDoc.cawangan as string | undefined) ?? '',
+            photoURL: (userDoc.photoURL as string | undefined) || fbUser.photoURL || '',
           },
         })
       } catch (error) {
@@ -211,7 +201,7 @@ export function AuthProvider({
       // No `cawangan` (branch) field yet: the branch lookup this legacy form
       // requires doesn't exist until ticket 03 (domain constants). Ticket 18's
       // approval screen will see these pending docs without a branch set.
-      await setDoc(doc(firebase.db, USERS_COLLECTION, pending.email), {
+      await createUser(firebase.db, pending.email, {
         email: pending.email,
         uid: pending.uid,
         name,

@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { fireEvent, screen, waitFor } from '@testing-library/react'
-import { BOOTSTRAP_ADMIN_EMAIL, USERS_COLLECTION } from '../app/lib/auth/constants'
+import { BOOTSTRAP_ADMIN_EMAIL } from '../app/lib/auth/constants'
+import { USERS_COLLECTION } from '../app/lib/db/users'
 import {
   adminDb,
   createTestFirebaseConnection,
