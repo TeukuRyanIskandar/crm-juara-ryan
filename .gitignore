@@ -67,3 +67,16 @@ node_modules/
 
 # dataconnect generated files
 .dataconnect
+
+# TanStack Start / Vite build output
+dist
+dist-ssr
+.output
+.vinxi
+.nitro
+.tanstack
+*.local
+
+# Firebase emulator data
+.firebase/emulator-data
+

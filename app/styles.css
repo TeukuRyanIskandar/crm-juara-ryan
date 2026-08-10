@@ -1,0 +1,169 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  background: #f5f6fa;
+  color: #1c2233;
+}
+
+button {
+  font-family: inherit;
+}
+
+/* Login */
+
+.login-screen {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 380px;
+  background: #fff;
+  border-radius: 16px;
+  padding: 32px;
+  box-shadow: 0 8px 30px rgba(20, 25, 45, 0.08);
+}
+
+.login-google-btn {
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 10px;
+  border: 1px solid #dcdfe8;
+  background: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.login-status {
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+  font-size: 14px;
+}
+
+.login-status-info {
+  background: #eef2ff;
+  color: #3730a3;
+}
+
+.login-status-warn {
+  background: #fdf0e0;
+  color: #b45309;
+}
+
+.login-status-error {
+  background: #fde8e8;
+  color: #b91c1c;
+}
+
+.request-access-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.request-access-form input {
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid #dcdfe8;
+}
+
+.request-access-error {
+  color: #b91c1c;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Authenticated shell */
+
+.shell-loading {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.shell {
+  min-height: 100vh;
+  display: flex;
+}
+
+.shell-sidebar {
+  width: 240px;
+  flex-shrink: 0;
+  background: #151a2e;
+  color: #fff;
+  padding: 20px 16px;
+}
+
+.shell-brand {
+  font-weight: 700;
+  margin-bottom: 24px;
+}
+
+.shell-nav-placeholder {
+  font-size: 13px;
+  color: #8b98ba;
+}
+
+.shell-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.shell-header {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 20px;
+  padding: 16px 24px;
+  background: #fff;
+  border-bottom: 1px solid #eceef3;
+}
+
+.shell-header-notifications {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.shell-notification-count {
+  font-size: 12px;
+  font-weight: 700;
+  color: #8b98ba;
+}
+
+.shell-header-user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.shell-user-role {
+  font-size: 12.5px;
+  color: #8b98ba;
+}
+
+.shell-signout {
+  border: 1px solid #dcdfe8;
+  background: #fff;
+  border-radius: 8px;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+
+.shell-content {
+  flex: 1;
+  padding: 24px;
+}

@@ -1,0 +1,50 @@
+import type { ReactNode } from 'react'
+import type { AppUser } from '../../lib/auth/auth-context'
+
+const ROLE_LABELS: Record<AppUser['role'], string> = {
+  superadmin: 'Super Admin',
+  admin: 'Admin',
+  agent: 'Agent',
+}
+
+export function AppShell({
+  user,
+  onSignOut,
+  children,
+}: {
+  user: AppUser
+  onSignOut: () => void
+  children: ReactNode
+}) {
+  return (
+    <div className="shell" data-testid="app-shell">
+      <aside className="shell-sidebar" data-testid="shell-sidebar">
+        <div className="shell-brand">Juara Travel CRM</div>
+        <nav className="shell-nav" aria-label="Main navigation">
+          <span className="shell-nav-placeholder">More screens land here as they're ported.</span>
+        </nav>
+      </aside>
+
+      <div className="shell-main">
+        <header className="shell-header" data-testid="shell-header">
+          <div className="shell-header-notifications" data-testid="notification-area" aria-label="Notifications">
+            <span className="shell-bell" aria-hidden="true">
+              🔔
+            </span>
+            <span className="shell-notification-count">0</span>
+          </div>
+
+          <div className="shell-header-user">
+            <div className="shell-user-name">{user.name}</div>
+            <div className="shell-user-role">{ROLE_LABELS[user.role]}</div>
+            <button type="button" className="shell-signout" onClick={onSignOut}>
+              Log out
+            </button>
+          </div>
+        </header>
+
+        <main className="shell-content">{children}</main>
+      </div>
+    </div>
+  )
+}
