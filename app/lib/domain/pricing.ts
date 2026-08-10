@@ -1,3 +1,5 @@
+import { toNumber } from './numeric'
+
 export const ROOM_CODES = ['b4', 'b3', 'b2'] as const
 
 export type RoomCode = (typeof ROOM_CODES)[number]
@@ -20,10 +22,6 @@ export interface PricingPackage {
   bilik?: unknown
 }
 
-function toRate(value: unknown): number {
-  return parseFloat(String(value)) || 0
-}
-
 /**
  * Per-pax rate for one room type: the package's room-specific override when set,
  * falling back to its base price — a falsy override (0, '', missing) falls back too,
@@ -33,7 +31,7 @@ function toRate(value: unknown): number {
 export function roomRate(pkg: PricingPackage | null | undefined, room: RoomCode, schoolHolidaySurcharge: boolean): number {
   const overrides = pkg?.bilik as Partial<Record<RoomCode, unknown>> | undefined
   const override = overrides?.[room]
-  const base = override ? toRate(override) : toRate(pkg?.price)
+  const base = override ? toNumber(override) : toNumber(pkg?.price)
   return base + (schoolHolidaySurcharge ? SCHOOL_HOLIDAY_SURCHARGE_PER_PAX : 0)
 }
 
