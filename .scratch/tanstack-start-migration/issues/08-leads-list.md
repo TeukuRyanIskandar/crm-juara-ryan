@@ -6,7 +6,7 @@
 
 **Status:** ready-for-agent
 
-- [ ] Applying a filter and refreshing the page preserves that filter.
-- [ ] A paginated, filtered view's URL can be shared and reopened by another session showing the same results.
-- [ ] An agent sees only their own leads; a manager/superadmin sees all leads (per the visibility selector from 07).
-- [ ] List performance does not recompute the full unpaginated dataset on every render.
+- [x] Applying a filter and refreshing the page preserves that filter.
+- [x] A paginated, filtered view's URL can be shared and reopened by another session showing the same results.
+- [x] An agent sees only their own leads; a manager/superadmin sees all leads (per the visibility selector from 07).
+- [x] List performance does not recompute the full unpaginated dataset on every render.

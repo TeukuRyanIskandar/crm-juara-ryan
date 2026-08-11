@@ -6,10 +6,19 @@ export interface VisibilityUser {
   name: string
 }
 
-/** The subset of a `juara_leads` document the visibility check reads. */
+/**
+ * The subset of a `juara_leads` document the visibility check reads. Carries
+ * an index signature (matching `LeadRecord`'s own untyped shape) so a real
+ * `db/leads.ts` record can be passed straight through without a cast — an
+ * interface of only optional properties and no index signature is a "weak
+ * type" TypeScript rejects unless the argument shares a property *name*,
+ * which a plain `{ _id, ...fields }` record never does with `agent`/`deleted`
+ * alone.
+ */
 export interface OwnedLead {
   agent?: unknown
   deleted?: unknown
+  [field: string]: unknown
 }
 
 /**

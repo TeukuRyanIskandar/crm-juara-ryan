@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import type { AppUser } from '../../lib/auth/auth-context'
 
@@ -21,6 +22,14 @@ export function AppShell({
       <aside className="shell-sidebar" data-testid="shell-sidebar">
         <div className="shell-brand">Juara Travel CRM</div>
         <nav className="shell-nav" aria-label="Main navigation">
+          <Link
+            to="/leads"
+            search={{}}
+            className="shell-nav-link"
+            activeProps={{ className: 'shell-nav-link active' }}
+          >
+            Semua Leads
+          </Link>
           <span className="shell-nav-placeholder">More screens land here as they're ported.</span>
         </nav>
       </aside>
