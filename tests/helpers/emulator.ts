@@ -6,7 +6,9 @@ import { getAuth as getAdminAuth } from 'firebase-admin/auth'
 import { getFirestore as getAdminFirestore } from 'firebase-admin/firestore'
 import { createFirebaseConnection, type FirebaseConnection } from '../../app/lib/firebase'
 
-const FIRESTORE_HOST = process.env.FIRESTORE_EMULATOR_HOST ?? '127.0.0.1:8080'
+// 8080 is taken by an unrelated local process on some dev machines; the
+// Firestore emulator runs on 8085 instead (see firebase.json).
+const FIRESTORE_HOST = process.env.FIRESTORE_EMULATOR_HOST ?? '127.0.0.1:8085'
 const AUTH_HOST = process.env.FIREBASE_AUTH_EMULATOR_HOST ?? '127.0.0.1:9099'
 export const EMULATOR_PROJECT_ID = process.env.GCLOUD_PROJECT ?? 'demo-juara-crm-test'
 
