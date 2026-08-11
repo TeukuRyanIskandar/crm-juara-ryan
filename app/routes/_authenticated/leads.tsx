@@ -310,7 +310,14 @@ function LeadRow({ lead }: { lead: LeadRecord }) {
   return (
     <tr>
       <td>
-        <div className="ld-name">{String(lead.name ?? '—')}</div>
+        <Link
+          to="/leads/$leadId/edit"
+          params={{ leadId: lead._id }}
+          className="ld-name ld-name-link"
+          title="Klik untuk kemaskini lead"
+        >
+          {String(lead.name ?? '—')}
+        </Link>
         <div className="ld-meta">
           {String(lead.phone ?? '—')} · {String(lead.negeri ?? '—')}
         </div>

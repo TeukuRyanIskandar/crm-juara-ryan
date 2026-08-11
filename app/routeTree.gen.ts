@@ -14,6 +14,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
 import { Route as AuthenticatedLeadsRouteImport } from './routes/_authenticated/leads'
 import { Route as AuthenticatedLeadsNewRouteImport } from './routes/_authenticated/leads_.new'
+import { Route as AuthenticatedLeadsLeadIdEditRouteImport } from './routes/_authenticated/leads_.$leadId.edit'
 
 const AuthenticatedRoute = AuthenticatedRouteImport.update({
   id: '/_authenticated',
@@ -39,18 +40,26 @@ const AuthenticatedLeadsNewRoute = AuthenticatedLeadsNewRouteImport.update({
   path: '/leads/new',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedLeadsLeadIdEditRoute =
+  AuthenticatedLeadsLeadIdEditRouteImport.update({
+    id: '/leads_/$leadId/edit',
+    path: '/leads/$leadId/edit',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
   '/login': typeof LoginRoute
   '/leads': typeof AuthenticatedLeadsRoute
   '/leads/new': typeof AuthenticatedLeadsNewRoute
+  '/leads/$leadId/edit': typeof AuthenticatedLeadsLeadIdEditRoute
 }
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/leads': typeof AuthenticatedLeadsRoute
   '/': typeof AuthenticatedIndexRoute
   '/leads/new': typeof AuthenticatedLeadsNewRoute
+  '/leads/$leadId/edit': typeof AuthenticatedLeadsLeadIdEditRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -59,12 +68,13 @@ export interface FileRoutesById {
   '/_authenticated/leads': typeof AuthenticatedLeadsRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
   '/_authenticated/leads_/new': typeof AuthenticatedLeadsNewRoute
+  '/_authenticated/leads_/$leadId/edit': typeof AuthenticatedLeadsLeadIdEditRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/login' | '/leads' | '/leads/new'
+  fullPaths: '/' | '/login' | '/leads' | '/leads/new' | '/leads/$leadId/edit'
   fileRoutesByTo: FileRoutesByTo
-  to: '/login' | '/leads' | '/' | '/leads/new'
+  to: '/login' | '/leads' | '/' | '/leads/new' | '/leads/$leadId/edit'
   id:
     | '__root__'
     | '/_authenticated'
@@ -72,6 +82,7 @@ export interface FileRouteTypes {
     | '/_authenticated/leads'
     | '/_authenticated/'
     | '/_authenticated/leads_/new'
+    | '/_authenticated/leads_/$leadId/edit'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -116,6 +127,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedLeadsNewRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/leads_/$leadId/edit': {
+      id: '/_authenticated/leads_/$leadId/edit'
+      path: '/leads/$leadId/edit'
+      fullPath: '/leads/$leadId/edit'
+      preLoaderRoute: typeof AuthenticatedLeadsLeadIdEditRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
   }
 }
 
@@ -123,12 +141,14 @@ interface AuthenticatedRouteChildren {
   AuthenticatedLeadsRoute: typeof AuthenticatedLeadsRoute
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
   AuthenticatedLeadsNewRoute: typeof AuthenticatedLeadsNewRoute
+  AuthenticatedLeadsLeadIdEditRoute: typeof AuthenticatedLeadsLeadIdEditRoute
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedLeadsRoute: AuthenticatedLeadsRoute,
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
   AuthenticatedLeadsNewRoute: AuthenticatedLeadsNewRoute,
+  AuthenticatedLeadsLeadIdEditRoute: AuthenticatedLeadsLeadIdEditRoute,
 }
 
 const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(

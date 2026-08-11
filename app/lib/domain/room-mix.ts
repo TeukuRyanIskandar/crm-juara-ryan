@@ -45,3 +45,19 @@ export function adjustRoomMixForNewTotal(mix: RoomMix, previousTotal: number, ne
 export function isRoomMixFullyAllocated(mix: RoomMix, totalPax: number): boolean {
   return totalRoomMixPax(mix) === totalPax
 }
+
+/**
+ * Converts a lead's persisted `bilikDetail` back into a room mix for the edit
+ * form to load, matching the legacy form's `loadRoomAllocation` (`public/index.html:3194-3203`):
+ * entries are summed per room code (a lead could in principle have more than
+ * one entry for the same room), and an unrecognized `bilik` code is ignored.
+ */
+export function bilikDetailToRoomMix(bilikDetail: readonly RoomMixEntry[] | undefined): RoomMix {
+  const mix = emptyRoomMix()
+  for (const entry of bilikDetail ?? []) {
+    if ((ROOM_CODES as readonly string[]).includes(entry.bilik)) {
+      mix[entry.bilik as RoomCode] += Math.max(0, parseInt(String(entry.pax), 10) || 0)
+    }
+  }
+  return mix
+}

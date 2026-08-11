@@ -1,14 +1,15 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import type { Firestore } from 'firebase/firestore'
 import type { AppUser } from '../../lib/auth/auth-context'
-import { addLead, type LeadInput } from '../../lib/db/leads'
+import { addLead, updateLead, type LeadInput, type LeadRecord } from '../../lib/db/leads'
 import type { PackageRecord } from '../../lib/db/packages'
 import { STATES } from '../../lib/domain/geography'
-import { LEAD_STATUSES, type LeadStatus } from '../../lib/domain/lead-status'
-import { calculatePackagePrice, ROOM_CODES, type PricingPackage, type RoomCode } from '../../lib/domain/pricing'
+import { LEAD_STATUSES, isLeadStatus, type LeadStatus } from '../../lib/domain/lead-status'
+import { calculatePackagePrice, ROOM_CODES, type PricingPackage, type RoomCode, type RoomMixEntry } from '../../lib/domain/pricing'
 import {
   allocateAllToB4,
   adjustRoomMixForNewTotal,
+  bilikDetailToRoomMix,
   isRoomMixFullyAllocated,
   roomMixToBilikDetail,
   totalRoomMixPax,
@@ -36,7 +37,9 @@ export interface LeadFormProps {
   campaignNames: readonly string[]
   assignments: StateAssignments | null
   leads: readonly AssignableLead[]
-  onCreated: () => void
+  /** When editing an existing lead, the record it's edited from — determines whether the form creates or patches. */
+  lead?: LeadRecord
+  onSaved: () => void
 }
 
 /**
@@ -56,23 +59,28 @@ function resolveAgent(
   return nextAgentForState(agentNames, assignments, negeri, leads) || agentNames[0] || ''
 }
 
-export function LeadForm({ db, currentUser, agentNames, packages, campaignNames, assignments, leads, onCreated }: LeadFormProps) {
+export function LeadForm({ db, currentUser, agentNames, packages, campaignNames, assignments, leads, lead, onSaved }: LeadFormProps) {
   const canAssign = isManager(currentUser.role)
 
-  const [name, setName] = useState('')
-  const [phone, setPhone] = useState('')
-  const [negeri, setNegeri] = useState<string>(STATES[0])
-  const [pakej, setPakej] = useState('')
-  const [pax, setPax] = useState(1)
-  const [cutiSekolah, setCutiSekolah] = useState(false)
-  const [roomMix, setRoomMix] = useState<RoomMix>(() => allocateAllToB4(1))
-  const [tarikh, setTarikh] = useState('')
-  const [campaign, setCampaign] = useState('')
-  const [agent, setAgent] = useState(canAssign ? AUTO_ASSIGN : currentUser.name)
-  const [status, setStatus] = useState<LeadStatus>('New')
-  const [value, setValue] = useState(0)
-  const [valueTouched, setValueTouched] = useState(false)
-  const [notes, setNotes] = useState('')
+  const initialPax = lead ? Math.max(1, parseInt(String(lead.pax), 10) || 1) : 1
+  const initialBilikDetail = lead && Array.isArray(lead.bilikDetail) ? (lead.bilikDetail as RoomMixEntry[]) : undefined
+
+  const [name, setName] = useState(lead ? String(lead.name ?? '') : '')
+  const [phone, setPhone] = useState(lead ? String(lead.phone ?? '') : '')
+  const [negeri, setNegeri] = useState<string>(lead ? String(lead.negeri ?? STATES[0]) : STATES[0])
+  const [pakej, setPakej] = useState(lead ? String(lead.pakej ?? '') : '')
+  const [pax, setPax] = useState(initialPax)
+  const [cutiSekolah, setCutiSekolah] = useState(lead ? !!lead.cutiSekolah : false)
+  const [roomMix, setRoomMix] = useState<RoomMix>(() =>
+    initialBilikDetail && initialBilikDetail.length ? bilikDetailToRoomMix(initialBilikDetail) : allocateAllToB4(initialPax),
+  )
+  const [tarikh, setTarikh] = useState(lead ? String(lead.tarikh ?? '') : '')
+  const [campaign, setCampaign] = useState(lead ? String(lead.campaign ?? '') : '')
+  const [agent, setAgent] = useState(lead ? String(lead.agent ?? '') : canAssign ? AUTO_ASSIGN : currentUser.name)
+  const [status, setStatus] = useState<LeadStatus>(lead && isLeadStatus(lead.status) ? lead.status : 'New')
+  const [value, setValue] = useState(lead ? Math.max(0, parseFloat(String(lead.value)) || 0) : 0)
+  const [valueTouched, setValueTouched] = useState(lead ? !!(parseFloat(String(lead.value)) || 0) : false)
+  const [notes, setNotes] = useState(lead ? String(lead.notes ?? '') : '')
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
@@ -141,6 +149,10 @@ export function LeadForm({ db, currentUser, agentNames, packages, campaignNames,
     setSubmitting(true)
     const now = new Date().toISOString()
 
+    // `null` (no previous status, i.e. this is a new lead) behaves like any
+    // non-'Closed' previous status below: `closedAt` still gets stamped.
+    const previousStatus: LeadStatus | null = lead ? (isLeadStatus(lead.status) ? lead.status : 'New') : null
+
     const data: LeadInput = {
       name: trimmedName,
       phone: trimmedPhone,
@@ -155,16 +167,31 @@ export function LeadForm({ db, currentUser, agentNames, packages, campaignNames,
       notes: notes || '',
       cutiSekolah,
       bilikDetail: roomMixToBilikDetail(roomMix),
-      createdAt: now,
       updatedAt: now,
-      date: getMalaysiaToday(),
-      activityLog: [{ t: now, by: currentUser.name, act: 'Lead dicipta' }],
+      // Matches legacy `saveLead` (`public/index.html:3330-3357`): a new lead's log
+      // starts with "Lead dicipta"; an edit appends to the existing log, naming the
+      // status transition when one happened, else a generic "updated" entry.
+      activityLog: lead
+        ? [
+            ...(Array.isArray(lead.activityLog) ? lead.activityLog : []),
+            { t: now, by: currentUser.name, act: previousStatus !== status ? `Status → ${status}` : 'Lead dikemaskini' },
+          ]
+        : [{ t: now, by: currentUser.name, act: 'Lead dicipta' }],
     }
-    if (status === 'Closed') data.closedAt = now
+    // `closedAt` is stamped only the moment a lead newly becomes Closed, never rewritten on a later edit.
+    if (status === 'Closed' && previousStatus !== 'Closed') data.closedAt = now
+    if (!lead) {
+      data.createdAt = now
+      data.date = getMalaysiaToday()
+    }
 
     try {
-      await addLead(db, data)
-      onCreated()
+      if (lead) {
+        await updateLead(db, lead._id, data)
+      } else {
+        await addLead(db, data)
+      }
+      onSaved()
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Ralat tidak diketahui.')
       setSubmitting(false)
