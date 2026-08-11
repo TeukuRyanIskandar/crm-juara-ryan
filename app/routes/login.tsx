@@ -1,6 +1,7 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useEffect, useState, type FormEvent } from 'react'
 import { useAuth, type GateMessage } from '../lib/auth/auth-context'
+import { normalizePhoneMY } from '../lib/domain/phone'
 
 export const Route = createFileRoute('/login')({ component: LoginPage })
 
@@ -48,15 +49,6 @@ function GateMessageBanner({ message }: { message: GateMessage }) {
       <p>{message.message}</p>
     </div>
   )
-}
-
-// Mirrors the legacy app's normalizePhoneMY (public/index.html:1423).
-function normalizePhoneMY(raw: string): string {
-  const digits = raw.replace(/\D/g, '')
-  if (!digits) return ''
-  if (digits.startsWith('60')) return digits
-  if (digits.startsWith('0')) return '60' + digits.slice(1)
-  return '60' + digits
 }
 
 function RequestAccessForm({

@@ -16,10 +16,20 @@ export interface RoomMixEntry {
   pax: number
 }
 
-/** The subset of a `juara_packages` document the pricing calculation reads. */
+/**
+ * The subset of a `juara_packages` document the pricing calculation reads.
+ * Carries an index signature (matching `PackageRecord`'s own untyped shape)
+ * so a real `db/packages.ts` record can be passed straight through without a
+ * cast — see `visibility.ts`'s `OwnedLead` doc comment for why this matters:
+ * an interface of only optional properties with no index signature is a
+ * "weak type" TypeScript rejects unless the argument shares a property
+ * *name*, which a plain `{ _id, ...fields }` record never does with
+ * `price`/`bilik` alone.
+ */
 export interface PricingPackage {
   price?: unknown
   bilik?: unknown
+  [field: string]: unknown
 }
 
 /**

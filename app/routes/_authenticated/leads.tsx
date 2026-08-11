@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate, type SearchSchemaInput } from '@tanstack/react-router'
+import { createFileRoute, Link, useNavigate, type SearchSchemaInput } from '@tanstack/react-router'
 import { useEffect, useMemo, useState } from 'react'
 import { useAuth } from '../../lib/auth/auth-context'
 import { useCollection } from '../../lib/hooks/use-collection'
@@ -136,7 +136,12 @@ function LeadsListRoute() {
   return (
     <div className="leads-screen" data-testid="leads-screen">
       <div className="leads-toolbar">
-        <SearchBox value={search.q} onChange={(q) => updateSearch({ q })} />
+        <div className="leads-toolbar-top">
+          <SearchBox value={search.q} onChange={(q) => updateSearch({ q })} />
+          <Link to="/leads/new" className="btn-b leads-add-link">
+            Tambah Lead
+          </Link>
+        </div>
 
         <div className="leads-chips" role="tablist" aria-label="Tapis status">
           <StatusChip

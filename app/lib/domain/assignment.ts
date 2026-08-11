@@ -1,10 +1,20 @@
 /** The `juara_config/state_assignments` document: agent name -> states they cover, or `['ALL']` for every state. */
 export type StateAssignments = Record<string, unknown>
 
-/** The subset of a `juara_leads` document this module reads to count existing round-robin assignments. */
+/**
+ * The subset of a `juara_leads` document this module reads to count existing
+ * round-robin assignments. Carries an index signature (matching `LeadRecord`'s
+ * own untyped shape) so a real `db/leads.ts` record can be passed straight
+ * through without a cast — see `visibility.ts`'s `OwnedLead` doc comment for
+ * why this matters: an interface of only optional properties with no index
+ * signature is a "weak type" TypeScript rejects unless the argument shares a
+ * property *name*, which a plain `{ _id, ...fields }` record never does with
+ * `negeri`/`agent` alone.
+ */
 export interface AssignableLead {
   negeri?: unknown
   agent?: unknown
+  [field: string]: unknown
 }
 
 export const ALL_STATES_COVERAGE = 'ALL'

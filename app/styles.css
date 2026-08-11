@@ -361,3 +361,160 @@ button {
   color: #8b98ba;
   font-size: 14px;
 }
+
+.leads-toolbar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.leads-add-link {
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* Lead form */
+
+.lead-form-screen {
+  max-width: 720px;
+}
+
+.lead-form-title {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 16px;
+}
+
+.lead-form-card {
+  padding: 24px;
+}
+
+.btn-b {
+  display: inline-block;
+  border: none;
+  border-radius: 10px;
+  background: #2563eb;
+  color: #fff;
+  padding: 10px 18px;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.btn-b:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.f-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.f-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.f-lb {
+  font-size: 13px;
+  font-weight: 600;
+  color: #3c4a66;
+}
+
+.f-in {
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid #dcdfe8;
+  font-size: 14px;
+}
+
+.adv-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  color: #3c4a66;
+  margin-top: 10px;
+}
+
+.room-alloc-card {
+  border: 1px solid #dcdfe8;
+  border-radius: 10px;
+  padding: 14px;
+  margin-bottom: 16px;
+}
+
+.room-alloc-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+}
+
+.room-name {
+  font-weight: 600;
+  font-size: 13.5px;
+}
+
+.room-pax-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.room-pax-wrap .f-in {
+  width: 72px;
+}
+
+.room-pax-label {
+  font-size: 12.5px;
+  color: #8b98ba;
+}
+
+.room-alloc-ft {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+  padding-top: 10px;
+  border-top: 1px solid #eef0f5;
+}
+
+.room-alloc-status {
+  font-size: 13px;
+  color: #b8860b;
+}
+
+.room-alloc-status.ok {
+  color: #16794f;
+}
+
+.room-alloc-status.bad {
+  color: #c0392b;
+}
+
+.room-fill-btn {
+  border: none;
+  background: none;
+  color: #2563eb;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.lead-form-error {
+  color: #c0392b;
+  font-size: 13.5px;
+  margin-bottom: 12px;
+}
+
+.lead-form-ft {
+  display: flex;
+  justify-content: flex-end;
+}
