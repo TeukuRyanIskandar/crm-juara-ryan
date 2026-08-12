@@ -12,6 +12,7 @@ import { queryLeads, type LeadsQueryFilters } from '../../lib/domain/leads-query
 import { visibleLeads } from '../../lib/domain/visibility'
 import { LEAD_STATUSES, isLeadStatus, type LeadStatus } from '../../lib/domain/lead-status'
 import { STATES } from '../../lib/domain/geography'
+import { formatRM, formatDate } from '../../lib/format'
 
 const PAGE_SIZE = 12
 
@@ -59,19 +60,6 @@ export const Route = createFileRoute('/_authenticated/leads')({
   }),
   component: LeadsListRoute,
 })
-
-function formatRM(value: unknown): string {
-  const n = typeof value === 'number' ? value : parseFloat(String(value))
-  if (!n) return '—'
-  return new Intl.NumberFormat('en-MY', { style: 'currency', currency: 'MYR', maximumFractionDigits: 0 }).format(n)
-}
-
-function formatDate(value: unknown): string {
-  if (typeof value !== 'string' && typeof value !== 'number') return '—'
-  const d = new Date(value)
-  if (isNaN(d.getTime())) return '—'
-  return new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium' }).format(d)
-}
 
 function LeadsListRoute() {
   const auth = useAuth()

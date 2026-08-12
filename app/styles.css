@@ -542,3 +542,129 @@ button {
   display: flex;
   justify-content: flex-end;
 }
+
+/* Pipeline */
+
+.pipeline-title {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 16px;
+}
+
+.pipe {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  padding-bottom: 12px;
+  align-items: flex-start;
+}
+
+.col {
+  width: 320px;
+  flex: none;
+  background: #f7f9fd;
+  border: 1px solid #e4e9f4;
+  border-radius: 18px;
+  padding: 16px;
+  transition: border-color 0.12s, background 0.12s;
+}
+
+.col.over {
+  border-color: #2563eb;
+  background: #f0f6ff;
+}
+
+.col-hd {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 4px 14px;
+}
+
+.col-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+  flex: none;
+}
+
+.col-tt {
+  flex: 1;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.col-ct {
+  font-size: 13.5px;
+  font-weight: 700;
+  background: #e6ebf6;
+  color: #4a5568;
+  padding: 3px 10px;
+  border-radius: 20px;
+}
+
+.col-total {
+  font-size: 13.5px;
+  color: #68758f;
+  padding: 0 4px 14px;
+}
+
+.col-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.col-empty {
+  padding: 14px;
+  text-align: center;
+  font-size: 13.5px;
+  color: #9aa5ba;
+}
+
+.pcard {
+  background: #fff;
+  border: 1px solid #e4e9f4;
+  border-radius: 14px;
+  padding: 15px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+  cursor: grab;
+}
+
+.pcard:active {
+  cursor: grabbing;
+}
+
+.pc-name {
+  font-size: 15px;
+  font-weight: 700;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pc-state {
+  font-size: 13px;
+  color: #79869e;
+  margin-top: 2px;
+}
+
+.pc-ft {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 13px;
+  padding-top: 13px;
+  border-top: 1px solid #f0f3f9;
+}
+
+.pc-pk {
+  font-size: 13.5px;
+  color: #68758f;
+}
+
+.pc-val {
+  font-size: 15px;
+  font-weight: 800;
+}
