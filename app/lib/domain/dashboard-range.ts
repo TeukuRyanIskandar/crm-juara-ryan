@@ -211,3 +211,45 @@ export function instantWithinDashboardRange(instant: Date | null, range: Dashboa
   const { end } = malaysiaDayBounds(range.end)
   return instant.getTime() >= start.getTime() && instant.getTime() <= end.getTime()
 }
+
+/**
+ * Splits a resolved range into trend-chart buckets — ported from the legacy
+ * app's `dashTrendBuckets` (`public/index.html:1866-1881`). A range of 31 days
+ * or fewer becomes one bucket per calendar day ("Harian"); a longer range
+ * becomes one bucket per calendar month ("Bulanan"), with the first/last
+ * bucket clamped to the range's own start/end. Each bucket is itself a
+ * `DashboardRange`, so the same `leadsInDashboardRange`/
+ * `closedLeadsInDashboardRange` filters can count it directly.
+ */
+export function dashboardTrendBuckets(range: DashboardRange): { mode: 'Harian' | 'Bulanan'; points: DashboardRange[] } {
+  if (range.days <= 31) {
+    const points: DashboardRange[] = []
+    let day = range.start
+    while (day <= range.end) {
+      const [, month, date] = ymdParts(day)
+      points.push({ preset: 'compare', start: day, end: day, label: `${date} ${MONTH_ABBR[month - 1]}`, days: 1 })
+      day = addDaysToMalaysiaDateString(day, 1)
+    }
+    return { mode: 'Harian', points }
+  }
+
+  const [startYear, startMonth] = ymdParts(range.start)
+  let [year, month] = [startYear, startMonth]
+  const points: DashboardRange[] = []
+  for (;;) {
+    const monthStart = firstOfMonth(year, month)
+    if (monthStart > range.end) break
+    const monthEnd = lastOfMonth(year, month)
+    const bucketStart = monthStart < range.start ? range.start : monthStart
+    const bucketEnd = monthEnd > range.end ? range.end : monthEnd
+    points.push({
+      preset: 'compare',
+      start: bucketStart,
+      end: bucketEnd,
+      label: `${MONTH_ABBR[month - 1]} ${String(year).slice(-2)}`,
+      days: daysInclusive(bucketStart, bucketEnd),
+    })
+    ;[year, month] = shiftMonth(year, month, 1)
+  }
+  return { mode: 'Bulanan', points }
+}

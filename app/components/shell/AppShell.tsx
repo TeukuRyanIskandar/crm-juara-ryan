@@ -23,6 +23,14 @@ export function AppShell({
         <div className="shell-brand">Juara Travel CRM</div>
         <nav className="shell-nav" aria-label="Main navigation">
           <Link
+            to="/"
+            search={{}}
+            className="shell-nav-link"
+            activeProps={{ className: 'shell-nav-link active' }}
+          >
+            Dashboard
+          </Link>
+          <Link
             to="/leads"
             search={{}}
             className="shell-nav-link"
