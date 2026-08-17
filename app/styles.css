@@ -1177,6 +1177,487 @@ button {
   font-size: 16px;
 }
 
+.av54 {
+  width: 54px;
+  height: 54px;
+  font-size: 21px;
+}
+
+.av62 {
+  width: 62px;
+  height: 62px;
+  font-size: 25px;
+}
+
 .av-img {
   object-fit: cover;
+}
+
+/* Team leaderboard (the v14 team screen that's live today — ported from
+   public/index.html:4227-4274) */
+
+.empty {
+  padding: 56px 24px;
+  text-align: center;
+}
+
+.empty-t {
+  font-size: 18px;
+  font-weight: 800;
+  color: #3c4a66;
+}
+
+.as-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #3c4a66;
+  background: #f7f9fd;
+  border: 1.5px solid #e0e6f2;
+  padding: 10px 15px;
+  border-radius: 11px;
+  cursor: pointer;
+}
+
+.as-chip:hover {
+  background: #eef2fa;
+}
+
+.as-chip.on {
+  border-color: #2563eb;
+  background: #f0f6ff;
+  color: #1d4ed8;
+}
+
+.as-chip .sq {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.team-hero {
+  background: linear-gradient(135deg, #eff5ff 0%, #ffffff 55%, #f7fbff 100%);
+  border: 1px solid #dfe9ff;
+  border-radius: 24px;
+  padding: 22px 22px 18px;
+  box-shadow: 0 10px 32px rgba(37, 99, 235, 0.06);
+}
+
+.team-hero-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.team-hero-title {
+  font-size: 24px;
+  font-weight: 900;
+  color: #0f172a;
+  letter-spacing: -0.02em;
+}
+
+.team-hero-sub {
+  font-size: 14px;
+  color: #64748b;
+  margin-top: 4px;
+}
+
+.team-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.hero-pill {
+  padding: 9px 12px;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid #e6ecfb;
+  font-size: 13px;
+  font-weight: 800;
+  color: #334155;
+}
+
+.team-summary-v14 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.team-summary-v14 .box {
+  background: #fff;
+  border: 1px solid #e7ecf5;
+  border-radius: 18px;
+  padding: 16px 18px;
+}
+
+.team-summary-v14 .lb {
+  font-size: 13px;
+  color: #64748b;
+  font-weight: 700;
+}
+
+.team-summary-v14 .val {
+  font-size: 24px;
+  font-weight: 900;
+  color: #0f172a;
+  letter-spacing: -0.02em;
+  margin-top: 6px;
+}
+
+.team-stage {
+  display: grid;
+  gap: 18px;
+  margin-top: 18px;
+}
+
+.team-podium-v14 {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr 1fr;
+  gap: 18px;
+  align-items: end;
+}
+
+.podium-v14 {
+  position: relative;
+  border-radius: 24px;
+  padding: 20px;
+  background: #fff;
+  border: 1px solid #e8edf6;
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.05);
+}
+
+.podium-v14.first {
+  background: linear-gradient(180deg, #fff9e8 0%, #ffffff 100%);
+  border-color: #fbd77b;
+  transform: translateY(-10px);
+}
+
+.podium-v14.second {
+  background: linear-gradient(180deg, #f8fbff 0%, #ffffff 100%);
+}
+
+.podium-v14.third {
+  background: linear-gradient(180deg, #fff5eb 0%, #ffffff 100%);
+  border-color: #fed7aa;
+}
+
+.podium-v14 .rank {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 900;
+  color: #fff;
+}
+
+.podium-v14.first .rank {
+  background: #f59e0b;
+}
+
+.podium-v14.second .rank {
+  background: #94a3b8;
+}
+
+.podium-v14.third .rank {
+  background: #b45309;
+}
+
+.podium-v14 .crown {
+  position: absolute;
+  top: -16px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 30px;
+}
+
+.podium-v14 .head {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding-right: 46px;
+}
+
+.podium-v14 .name {
+  font-size: 18px;
+  font-weight: 900;
+  color: #0f172a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.podium-v14 .sub {
+  font-size: 13.5px;
+  color: #64748b;
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.podium-v14 .money {
+  font-size: 30px;
+  font-weight: 900;
+  color: #0f172a;
+  letter-spacing: -0.03em;
+  margin-top: 16px;
+}
+
+.podium-v14 .tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  padding: 7px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  background: #eef4ff;
+  color: #1d4ed8;
+}
+
+.podium-v14.first .tag {
+  background: #fff2c7;
+  color: #a16207;
+}
+
+.podium-v14.second .tag {
+  background: #eef2f7;
+  color: #475569;
+}
+
+.podium-v14.third .tag {
+  background: #ffedd5;
+  color: #9a3412;
+}
+
+.podium-v14 .mini {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.podium-v14 .mini .m {
+  background: #fff;
+  border: 1px solid #eef2f8;
+  border-radius: 14px;
+  padding: 10px 8px;
+  text-align: center;
+}
+
+.podium-v14 .mini .m .v {
+  font-size: 18px;
+  font-weight: 900;
+  color: #0f172a;
+}
+
+.podium-v14 .mini .m .l {
+  font-size: 12px;
+  color: #64748b;
+  margin-top: 2px;
+}
+
+.podium-v14 .prog {
+  margin-top: 15px;
+}
+
+.podium-v14 .prog .row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12.5px;
+  color: #475569;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.podium-v14 .prog .bar {
+  height: 10px;
+  border-radius: 999px;
+  background: #e8edf5;
+  overflow: hidden;
+}
+
+.podium-v14 .prog .bar > div {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #2563eb, #60a5fa);
+}
+
+.team-grid-v14 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
+}
+
+.agent-card-v14 {
+  position: relative;
+  background: #fff;
+  border: 1px solid #e7ecf5;
+  border-radius: 22px;
+  padding: 18px;
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.04);
+}
+
+.agent-card-v14 .num {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  min-width: 46px;
+  height: 40px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: #eff4ff;
+  color: #1d4ed8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 900;
+}
+
+.agent-card-v14 .top {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding-right: 54px;
+}
+
+.agent-card-v14 .name {
+  font-size: 17px;
+  font-weight: 900;
+  color: #0f172a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.agent-card-v14 .sub {
+  font-size: 13.5px;
+  color: #64748b;
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.agent-card-v14 .tag {
+  display: inline-flex;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: #f8fafc;
+  border: 1px solid #e7ecf5;
+  font-size: 12px;
+  font-weight: 800;
+  color: #475569;
+  margin-top: 10px;
+}
+
+.agent-card-v14 .stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.agent-card-v14 .stat {
+  background: #f8fafc;
+  border-radius: 14px;
+  padding: 10px 8px;
+  text-align: center;
+}
+
+.agent-card-v14 .stat .v {
+  font-size: 18px;
+  font-weight: 900;
+  color: #0f172a;
+}
+
+.agent-card-v14 .stat .l {
+  font-size: 12px;
+  color: #64748b;
+  margin-top: 2px;
+}
+
+.agent-card-v14 .bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+
+.agent-card-v14 .bottom .lb {
+  font-size: 13px;
+  color: #64748b;
+  font-weight: 700;
+}
+
+.agent-card-v14 .bottom .val {
+  font-size: 23px;
+  font-weight: 900;
+  color: #0f172a;
+}
+
+.agent-card-v14 .progress {
+  margin-top: 10px;
+}
+
+.agent-card-v14 .progress .row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12.5px;
+  color: #64748b;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.agent-card-v14 .progress .bar {
+  height: 10px;
+  border-radius: 999px;
+  background: #edf2f7;
+  overflow: hidden;
+}
+
+.agent-card-v14 .progress .bar > div {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #2563eb, #60a5fa);
+}
+
+@media (max-width: 1100px) {
+  .team-summary-v14 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .team-podium-v14 {
+    grid-template-columns: 1fr;
+  }
+  .podium-v14.first {
+    transform: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .team-summary-v14 {
+    grid-template-columns: 1fr;
+  }
+  .podium-v14 .mini,
+  .agent-card-v14 .stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
