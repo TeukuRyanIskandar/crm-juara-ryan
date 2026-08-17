@@ -100,3 +100,21 @@ export function isInMalaysiaMonth(raw: FirestoreDateInput, month: number, year: 
   const yearMonth = getMalaysiaYearMonth(raw)
   return yearMonth !== null && yearMonth.month === month && yearMonth.year === year
 }
+
+/** Malaysia has never observed DST, so its UTC offset is a fixed +8 hours year-round. */
+const MALAYSIA_UTC_OFFSET_MS = 8 * 60 * 60 * 1000
+
+/**
+ * The real instants (as UTC `Date`s) at which a Malaysia calendar day begins
+ * (00:00:00.000 MYT) and ends (23:59:59.999 MYT). Used by dashboard date-range
+ * filtering to test whether a lead's instant falls within a selected range of
+ * Malaysia calendar days — pure arithmetic on the fixed +8h offset, so (like
+ * the rest of this module) the result never depends on the host machine's
+ * local timezone.
+ */
+export function malaysiaDayBounds(dateString: MalaysiaDateString): { start: Date; end: Date } {
+  const [year, month, day] = dateString.split('-').map(Number)
+  const start = new Date(Date.UTC(year, month - 1, day) - MALAYSIA_UTC_OFFSET_MS)
+  const end = new Date(start.getTime() + 24 * 60 * 60 * 1000 - 1)
+  return { start, end }
+}
