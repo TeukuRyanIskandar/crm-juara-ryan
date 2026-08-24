@@ -47,6 +47,9 @@ export function AppShell({
           <Link to="/campaigns" search={{}} className="shell-nav-link" activeProps={{ className: 'shell-nav-link active' }}>
             Kempen Iklan
           </Link>
+          <Link to="/packages" search={{}} className="shell-nav-link" activeProps={{ className: 'shell-nav-link active' }}>
+            Katalog Pakej
+          </Link>
           <span className="shell-nav-placeholder">More screens land here as they're ported.</span>
         </nav>
       </aside>

@@ -27,6 +27,7 @@ import { getMalaysiaToday, isInMalaysiaMonth, type FirestoreDateInput } from '..
 import { toNumber } from '../../lib/domain/numeric'
 import { visibleLeads } from '../../lib/domain/visibility'
 import { formatRM } from '../../lib/format'
+import { ConfirmModal } from '../../components/ConfirmModal'
 
 export interface CampaignsSearch {
   filter: 'semua' | 'Aktif' | 'Tamat'
@@ -411,6 +412,7 @@ function CampaignsRoute() {
           okLabel="Padam kempen"
           busy={busy}
           error={error}
+          testIdPrefix="km"
           onConfirm={handleDelete}
           onCancel={() => {
             setConfirmDelete(null)
@@ -658,40 +660,6 @@ function CampaignFormModal({
             </button>
           </div>
         </form>
-      </div>
-    </div>
-  )
-}
-
-function ConfirmModal({
-  title,
-  body,
-  okLabel,
-  busy,
-  error,
-  onConfirm,
-  onCancel,
-}: {
-  title: string
-  body: React.ReactNode
-  okLabel: string
-  busy: boolean
-  error: string | null
-  onConfirm: () => void
-  onCancel: () => void
-}) {
-  return (
-    <div className="modal-overlay" role="dialog" aria-modal="true" onClick={onCancel}>
-      <div className="modal-card" onClick={(e) => e.stopPropagation()}>
-        <div className="modal-title">{title}</div>
-        <div className="km-confirm-body">{body}</div>
-        {error ? <div className="lead-form-error" role="alert">{error}</div> : null}
-        <div className="km-form-ft">
-          <button type="button" className="btn-ghost" onClick={onCancel} disabled={busy}>Batal</button>
-          <button type="button" className="btn-danger" onClick={onConfirm} disabled={busy} data-testid="km-confirm-ok">
-            {busy ? 'Memadam...' : okLabel}
-          </button>
-        </div>
       </div>
     </div>
   )

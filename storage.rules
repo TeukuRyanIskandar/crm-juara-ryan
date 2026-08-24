@@ -1,0 +1,13 @@
+// Emulator-only ruleset used to run this repo's Firebase-Emulator test seam.
+// Real Storage security rules are explicitly out of scope for the TanStack
+// Start migration (see .scratch/tanstack-start-migration/spec.md line 23 and
+// ticket 25's deferred-issues writeup) and are tracked as deliberate
+// follow-up work, not something this file substitutes.
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{allPaths=**} {
+      allow read, write: if true;
+    }
+  }
+}
