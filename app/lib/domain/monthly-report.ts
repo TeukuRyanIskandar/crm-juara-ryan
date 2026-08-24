@@ -38,6 +38,9 @@ export const MY_MONTHS = [
   'Disember',
 ]
 
+/** Malay day-of-week names — matches legacy `HARI` (`public/index.html:1401`). */
+export const HARI = ['Ahad', 'Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu']
+
 /** A `juara_packages` document as this module reads it (only `name` matters here). */
 export interface PackageLike {
   name?: unknown
@@ -242,6 +245,29 @@ function csvRow(values: unknown[]): string {
   )
 }
 
+/** Matches legacy `nf` (`public/index.html:1403`): whole-number thousands grouping in `en-MY`. */
+function nf(n: number): string {
+  return Math.round(Number(n) || 0).toLocaleString('en-MY')
+}
+
+/** Matches legacy `fmtRM` (`public/index.html:1404`): `'RM ' + nf(n)`. */
+function fmtRM(n: number): string {
+  return 'RM ' + nf(n)
+}
+
+/** Matches legacy `fmtHari` (`public/index.html:1408`): `Hari, D MON YYYY`. */
+function fmtHari(d: Date): string {
+  return HARI[d.getDay()] + ', ' + d.getDate() + ' ' + MON[d.getMonth()] + ' ' + d.getFullYear()
+}
+
+/** Matches legacy `esc` (`public/index.html:1395`): HTML-escape `&<>"'`. */
+function escHtml(s: unknown): string {
+  return String(s == null ? '' : s).replace(
+    /[&<>"']/g,
+    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string,
+  )
+}
+
 /**
  * Builds the monthly-report CSV exactly as the legacy `muatTurunExcel`
  * (`public/index.html:3778-3807`) did: a UTF-8 BOM, a title row, a Ringkasan
@@ -281,4 +307,63 @@ export function buildMonthlyCsv(
   csv += csvRow(['Bulan', 'Leads', 'Close', 'Pax', 'Jualan (RM)', 'CPL (RM)', 'ROAS'])
   for (const x of enam) csv += csvRow([x.label, x.leads, x.closed, x.pax, x.sales, x.cpl ?? '', x.roas ?? ''])
   return csv
+}
+
+/**
+ * Builds the printable monthly-report HTML document exactly as the legacy
+ * `janaPDF` (`public/index.html:3808-3844`) wrote it into a pop-up window
+ * before calling `print()`. The route opens a new window and writes this
+ * string; the browser's "Save as PDF" print destination produces the PDF,
+ * matching today's export path (no client-side PDF library is introduced).
+ *
+ * `pk` is the closed-leads-only sales-by-package map (matching legacy
+ * `janaPDF` line 3811, which builds `pk = {}` from closed leads — *not*
+ * pre-seeded from `allPkgs`); this builder does its own sales-desc sort to
+ * match legacy line 3817. `enam` is the up-to-6 trailing months ending at
+ * `rec` (legacy `enam`). `userName` and `now` are the footer's
+ * "Dijana pada … oleh …" attribution.
+ */
+export function buildMonthlyPdfHtml(
+  rec: ReportMonth,
+  pk: Map<string, number>,
+  enam: readonly ReportMonth[],
+  userName: string,
+  now: Date = new Date(),
+): string {
+  const trs = enam
+    .map(
+      (x) =>
+        `<tr><td><b>${x.label}</b></td><td>${x.leads}</td><td>${x.closed}</td><td>${x.pax}</td><td>${fmtRM(x.sales)}</td><td>${x.cpl ? 'RM ' + x.cpl : '—'}</td><td>${x.roas ? x.roas + '×' : '—'}</td></tr>`,
+    )
+    .join('')
+  const pkr =
+    Array.from(pk.keys())
+      .sort((a, b) => (pk.get(b) ?? 0) - (pk.get(a) ?? 0))
+      .map((k) => `<tr><td>${escHtml(k)}</td><td>${fmtRM(pk.get(k) ?? 0)}</td></tr>`)
+      .join('') || '<tr><td colspan="2">Tiada jualan</td></tr>'
+  return (
+    `<!doctype html><html lang="ms"><head><meta charset="utf-8"><title>Laporan ${MY_MONTHS[rec.month]} ${rec.year} — Juara Travel</title>\n` +
+    '<style>body{font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#0f172a;padding:36px;font-size:14px}\n' +
+    'h1{font-size:24px;margin:0}h2{font-size:17px;margin:28px 0 10px}\n' +
+    '.sub{color:#68758f;margin-top:4px}\n' +
+    '.kpi{display:flex;gap:14px;margin-top:22px;flex-wrap:wrap}\n' +
+    '.kb{border:1px solid #e4e9f4;border-radius:12px;padding:14px 18px;min-width:130px}\n' +
+    '.kv{font-size:22px;font-weight:800}.kl{color:#79869e;font-size:12px;margin-top:3px}\n' +
+    'table{width:100%;border-collapse:collapse;margin-top:8px}\n' +
+    'th,td{text-align:left;padding:9px 10px;border-bottom:1px solid #eef1f7}\n' +
+    'th{background:#f7f9fd;font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:#68758f}\n' +
+    '.ft{margin-top:30px;color:#8a95ab;font-size:12px}</style></head><body>\n' +
+    `<h1>Laporan Bulanan — Juara Travel</h1><div class="sub">${MY_MONTHS[rec.month]} ${rec.year} · Sistem CRM Umrah</div>\n` +
+    '<div class="kpi">\n' +
+    `  <div class="kb"><div class="kv">${fmtRM(rec.sales)}</div><div class="kl">Jualan</div></div>\n` +
+    `  <div class="kb"><div class="kv">${rec.pax}</div><div class="kl">Pax</div></div>\n` +
+    `  <div class="kb"><div class="kv">${rec.leads}</div><div class="kl">Leads</div></div>\n` +
+    `  <div class="kb"><div class="kv">${rec.closed}</div><div class="kl">Close</div></div>\n` +
+    `  <div class="kb"><div class="kv">${rec.roas ? rec.roas + '×' : '—'}</div><div class="kl">ROAS</div></div>\n` +
+    `</div>\n` +
+    `<h2>Jualan Ikut Pakej</h2><table><tr><th>Pakej</th><th>Jualan</th></tr>${pkr}</table>\n` +
+    `<h2>Perbandingan 6 Bulan</h2><table><tr><th>Bulan</th><th>Leads</th><th>Close</th><th>Pax</th><th>Jualan</th><th>CPL</th><th>ROAS</th></tr>${trs}</table>\n` +
+    `<div class="ft">Dijana pada ${fmtHari(now)} oleh ${escHtml(userName)}</div>\n` +
+    `</body></html>`
+  )
 }

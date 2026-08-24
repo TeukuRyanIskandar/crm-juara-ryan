@@ -237,4 +237,113 @@ describe('monthly report screen (laporan)', () => {
     const table = screen.getByTestId('lp-comparison-table')
     await waitFor(() => expect(within(table).getByTestId(`lp-row-${prevKey}`)).toBeInTheDocument())
   })
+
+  it('exports a PDF via Jana Laporan PDF: writes the legacy printable HTML (same sections/figures) to a pop-up and shows the toast', async () => {
+    await seedUser('manager@example.com', 'Manager One', 'admin')
+    await seedPackage({ name: 'Umrah Plus', price: 8000 })
+    await seedLead({
+      name: 'Lead A',
+      agent: 'Manager One',
+      status: 'Closed',
+      campaign: 'Raya Promo',
+      pakej: 'Umrah Plus',
+      value: 8000,
+      pax: 4,
+      createdAt: instantOn(-3),
+      closedAt: instantOn(0),
+    })
+    // A spend-history row makes spend/CPL/ROAS available for the current month.
+    await seedCampaignHistory({ campaignName: 'Raya Promo', spend: 2000, date: instantOn(-2) })
+
+    await signIn('manager@example.com', 'Manager One', 'uid-manager')
+    renderApp(connection, '/laporan')
+
+    await waitFor(() => expect(screen.getByTestId('laporan-screen')).toBeInTheDocument())
+    // Wait for the campaign-history subscription to deliver so spend/CPL/ROAS
+    // are populated before the PDF is generated (the ROAS KPI in the PDF reads
+    // from the same `rec`).
+    await waitFor(() => expect(screen.getByTestId('lp-roas')).toHaveTextContent('4×'))
+
+    // Stub `window.open` to capture the HTML the route writes into the pop-up,
+    // matching legacy `janaPDF` (`public/index.html:3814-3842`).
+    const written: string[] = []
+    const stubWin = {
+      document: {
+        write: (s: string) => {
+          written.push(s)
+        },
+        close: () => {},
+      },
+      focus: () => {},
+      print: () => {},
+    }
+    const openSpy = vi.spyOn(window, 'open').mockImplementation(() => stubWin as unknown as Window)
+
+    try {
+      fireEvent.click(screen.getByTestId('lp-download-pdf'))
+      await waitFor(() =>
+        expect(screen.getByTestId('lp-toast')).toHaveTextContent(
+          'Laporan PDF dijana — sila pilih "Save as PDF"',
+        ),
+      )
+      expect(openSpy).toHaveBeenCalledWith('', '_blank', 'width=900,height=1000')
+      expect(written.length).toBe(1)
+      const html = written[0]
+      // Same title and sub heading as the legacy PDF.
+      const [y, m1] = getMalaysiaToday().split('-').map(Number)
+      expect(html).toContain(`<title>Laporan ${MY_MONTHS[m1 - 1]} ${y} — Juara Travel</title>`)
+      expect(html).toContain('<h1>Laporan Bulanan — Juara Travel</h1>')
+      expect(html).toContain(`<div class="sub">${MY_MONTHS[m1 - 1]} ${y} · Sistem CRM Umrah</div>`)
+      // Same KPI figures as today's PDF export.
+      expect(html).toContain('<div class="kv">RM 8,000</div><div class="kl">Jualan</div>')
+      expect(html).toContain('<div class="kv">4</div><div class="kl">Pax</div>')
+      expect(html).toContain('<div class="kv">1</div><div class="kl">Leads</div>')
+      expect(html).toContain('<div class="kv">1</div><div class="kl">Close</div>')
+      expect(html).toContain('<div class="kv">4×</div><div class="kl">ROAS</div>')
+      // Jualan Ikut Pakej section is closed-leads-only (matching legacy
+      // `janaPDF` line 3811) — zero-sale known packages don't appear.
+      expect(html).toContain('<h2>Jualan Ikut Pakej</h2>')
+      expect(html).toContain('<tr><td>Umrah Plus</td><td>RM 8,000</td></tr>')
+      // Perbandingan 6 Bulan ends at the current month, using the full
+      // `x.label` (e.g. "Ogos 2026").
+      const currentLabel = monthLabelOffset(0)
+      expect(html).toContain('<h2>Perbandingan 6 Bulan</h2>')
+      expect(html).toContain(
+        `<tr><td><b>${currentLabel}</b></td><td>1</td><td>1</td><td>4</td><td>RM 8,000</td><td>RM 2000</td><td>4×</td></tr>`,
+      )
+      // Footer attributes the report to the signed-in manager.
+      expect(html).toContain('Dijana pada ')
+      expect(html).toContain('oleh Manager One')
+    } finally {
+      openSpy.mockRestore()
+    }
+  })
+
+  it('shows a pop-up-blocked toast when window.open is denied for the PDF export', async () => {
+    await seedUser('manager@example.com', 'Manager One', 'admin')
+    await seedLead({
+      name: 'Lead A',
+      agent: 'Manager One',
+      status: 'Closed',
+      pakej: 'Umrah Plus',
+      value: 8000,
+      pax: 4,
+      createdAt: instantOn(-3),
+      closedAt: instantOn(0),
+    })
+
+    await signIn('manager@example.com', 'Manager One', 'uid-manager')
+    renderApp(connection, '/laporan')
+
+    await waitFor(() => expect(screen.getByTestId('laporan-screen')).toBeInTheDocument())
+    const openSpy = vi.spyOn(window, 'open').mockImplementation(() => null)
+    try {
+      fireEvent.click(screen.getByTestId('lp-download-pdf'))
+      await waitFor(() =>
+        expect(screen.getByTestId('lp-toast')).toHaveTextContent('Sila benarkan pop-up untuk jana PDF'),
+      )
+    } finally {
+      openSpy.mockRestore()
+    }
+  })
 })

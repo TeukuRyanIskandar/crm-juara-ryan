@@ -15,6 +15,7 @@ import { toNumber } from '../../lib/domain/numeric'
 import {
   MY_MONTHS,
   buildMonthlyCsv,
+  buildMonthlyPdfHtml,
   closedMonthLeads,
   createdMonthLeads,
   last12ReportMonths,
@@ -96,6 +97,19 @@ function LaporanRoute() {
   const pk = useMemo(() => salesByPackage(closedLeads, packages), [closedLeads, packages])
   const byCamp = useMemo(() => leadsByCampaign(monthLeads), [monthLeads])
 
+  // Closed-leads-only sales-by-package map (no pre-seed from `packages`),
+  // shared by the CSV and PDF exporters — matches legacy `muatTurunExcel`
+  // line 3781 and `janaPDF` line 3811, which both start `pk = {}` and add
+  // closed leads' values only (zero-sale known packages never appear).
+  const pkClosed = useMemo(() => {
+    const m = new Map<string, number>()
+    for (const lead of closedLeads) {
+      const key = String(lead.pakej ?? '')
+      m.set(key, (m.get(key) ?? 0) + toNumber(lead.value))
+    }
+    return m
+  }, [closedLeads])
+
   const enam = useMemo(() => {
     const idx = months.findIndex((m) => m.year + '-' + m.month === selectedKey)
     if (idx < 0) return months.slice(-6)
@@ -130,12 +144,7 @@ function LaporanRoute() {
     // pre-seed from `allPkgs`, so zero-sale packages never appear in the
     // CSV (unlike the on-screen breakdown, which does show known packages
     // at zero).
-    const pkCsv = new Map<string, number>()
-    for (const lead of closedLeads) {
-      const key = String(lead.pakej ?? '')
-      pkCsv.set(key, (pkCsv.get(key) ?? 0) + toNumber(lead.value))
-    }
-    const csv = buildMonthlyCsv(rec, pkCsv, byCamp.by, enam)
+    const csv = buildMonthlyCsv(rec, pkClosed, byCamp.by, enam)
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
@@ -146,6 +155,27 @@ function LaporanRoute() {
     document.body.removeChild(a)
     setTimeout(() => URL.revokeObjectURL(url), 4000)
     setToast('Fail Excel (CSV) dimuat turun')
+  }
+
+  function handleDownloadPdf() {
+    // Matches legacy `janaPDF` (`public/index.html:3808-3844`): open a
+    // pop-up, write a printable HTML document, then trigger `print()` so
+    // the user picks "Save as PDF" from the browser's print dialog. No
+    // client-side PDF library is introduced — the export path stays the
+    // same as today's.
+    const w = window.open('', '_blank', 'width=900,height=1000')
+    if (!w) {
+      setToast('Sila benarkan pop-up untuk jana PDF')
+      return
+    }
+    const html = buildMonthlyPdfHtml(rec, pkClosed, enam, user?.name ?? '')
+    w.document.write(html)
+    w.document.close()
+    setTimeout(() => {
+      w.focus()
+      w.print()
+    }, 350)
+    setToast('Laporan PDF dijana — sila pilih "Save as PDF"')
   }
 
   return (
@@ -195,6 +225,14 @@ function LaporanRoute() {
           onClick={handleDownloadCsv}
         >
           Muat Turun Excel
+        </button>
+        <button
+          type="button"
+          className="btn-b"
+          data-testid="lp-download-pdf"
+          onClick={handleDownloadPdf}
+        >
+          Jana Laporan PDF
         </button>
       </div>
 
