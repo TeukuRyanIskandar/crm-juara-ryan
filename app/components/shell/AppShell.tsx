@@ -53,6 +53,9 @@ export function AppShell({
           <Link to="/laporan" search={{}} className="shell-nav-link" activeProps={{ className: 'shell-nav-link active' }}>
             Laporan Bulanan
           </Link>
+          <Link to="/agent" search={{}} className="shell-nav-link" activeProps={{ className: 'shell-nav-link active' }}>
+            Urusan Agent
+          </Link>
           <span className="shell-nav-placeholder">More screens land here as they're ported.</span>
         </nav>
       </aside>
@@ -67,7 +70,7 @@ export function AppShell({
           </div>
 
           <div className="shell-header-user">
-            <div className="shell-user-name">{user.name}</div>
+            <div className="shell-user-name" data-testid="shell-user-name">{user.name}</div>
             <div className="shell-user-role">{ROLE_LABELS[user.role]}</div>
             <button type="button" className="shell-signout" onClick={onSignOut}>
               Log out
