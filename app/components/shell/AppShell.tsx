@@ -56,6 +56,9 @@ export function AppShell({
           <Link to="/agent" search={{}} className="shell-nav-link" activeProps={{ className: 'shell-nav-link active' }}>
             Urusan Agent
           </Link>
+          <Link to="/profile" className="shell-nav-link" activeProps={{ className: 'shell-nav-link active' }}>
+            Profil Saya
+          </Link>
           <Link to="/settings" className="shell-nav-link" activeProps={{ className: 'shell-nav-link active' }}>
             Settings
           </Link>
