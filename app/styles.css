@@ -2275,4 +2275,87 @@ button {
   .tbl td {
     padding: 9px 10px !important;
   }
+  .ng-hd {
+    padding: 12px !important;
+  }
+  .ng-body {
+    padding: 3px 12px 13px !important;
+  }
+  .ng-chip {
+    font-size: 10.5px !important;
+    padding: 7px 10px !important;
+  }
+}
+
+.ng-card {
+  background: #fff;
+  border: 1px solid #e4e9f4;
+  border-radius: 16px;
+  overflow: hidden;
+}
+.ng-hd {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 16px 20px;
+  cursor: pointer;
+}
+.ng-hd:hover {
+  background: #f9fbff;
+}
+.ng-body {
+  padding: 4px 20px 18px;
+  border-top: 1px solid #f0f3f9;
+}
+.ng-zn {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  color: #8a95ab;
+  text-transform: uppercase;
+  margin: 14px 0 8px;
+}
+.ng-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ng-chip {
+  font-size: 14px;
+  font-weight: 600;
+  padding: 8px 14px;
+  border-radius: 20px;
+  border: 1.5px solid #e0e6f2;
+  background: #fff;
+  color: #4a5568;
+  cursor: pointer;
+  user-select: none;
+}
+.ng-chip.on {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #fff;
+}
+.ng-all {
+  font-size: 13.5px;
+  font-weight: 700;
+  padding: 7px 14px;
+  border-radius: 20px;
+  border: 1.5px solid #e0e6f2;
+  background: #fff;
+  color: #5b6880;
+  cursor: pointer;
+  user-select: none;
+}
+.ng-all.on {
+  background: #16a34a;
+  border-color: #16a34a;
+  color: #fff;
+}
+.ng-sum {
+  font-size: 13.5px;
+  font-weight: 700;
+  padding: 5px 12px;
+  border-radius: 20px;
+  white-space: nowrap;
 }

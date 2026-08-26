@@ -2,9 +2,17 @@ import { createFileRoute, useNavigate, type SearchSchemaInput } from '@tanstack/
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { useAuth } from '../../lib/auth/auth-context'
 import { useCollection } from '../../lib/hooks/use-collection'
+import { useDoc } from '../../lib/hooks/use-doc'
 import { subscribeToUsers, saveUser, type UserRecord } from '../../lib/db/users'
 import { subscribeToLeads, updateLead } from '../../lib/db/leads'
-import { BRANCHES_BY_ZONE, zoneForBranch } from '../../lib/domain/geography'
+import { saveStateAssignments, subscribeToStateAssignments } from '../../lib/db/config'
+import { BRANCHES_BY_ZONE, ZONES_BY_STATE, zoneForBranch } from '../../lib/domain/geography'
+import { activeAgentNames } from '../../lib/domain/agents'
+import {
+  ALL_STATES_COVERAGE,
+  agentStates,
+  type StateAssignments,
+} from '../../lib/domain/assignment'
 import { isSuperadmin, ROLES, type Role } from '../../lib/domain/roles'
 import { normalizePhoneMY } from '../../lib/domain/phone'
 import { ConfirmModal } from '../../components/ConfirmModal'
@@ -78,12 +86,15 @@ function AgentRoute() {
 
   const users = useCollection(firebase.db, subscribeToUsers)
   const leads = useCollection(firebase.db, subscribeToLeads)
+  const assignments = useDoc<StateAssignments>(firebase.db, subscribeToStateAssignments)
 
   const user = auth.status === 'authenticated' ? auth.user : null
   const canManage = isSuperadmin(user?.role ?? 'agent')
 
   const activeCount = useMemo(() => users.filter((u) => u.status === 'active').length, [users])
   const pendingCount = useMemo(() => users.filter((u) => u.status === 'pending').length, [users])
+
+  const agentNames = useMemo(() => activeAgentNames(users), [users])
 
   const leadsByAgent = useMemo(() => {
     const map = new Map<string, number>()
@@ -124,6 +135,8 @@ function AgentRoute() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [toast, setToast] = useState<string | null>(null)
+  const [ngOpen, setNgOpen] = useState<Record<string, boolean>>({})
+  const [assignBusy, setAssignBusy] = useState(false)
 
   useEffect(() => {
     if (!toast) return
@@ -171,6 +184,36 @@ function AgentRoute() {
     } finally {
       setBusy(false)
     }
+  }
+
+  async function persistAssignments(next: StateAssignments) {
+    setAssignBusy(true)
+    setError(null)
+    try {
+      await saveStateAssignments(firebase.db, next)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Ralat tidak diketahui.')
+    } finally {
+      setAssignBusy(false)
+    }
+  }
+
+  function ngToggle(name: string, state: string) {
+    const current = agentStates(assignments, name)
+    let nextStates = current
+    if (nextStates.indexOf(ALL_STATES_COVERAGE) >= 0) nextStates = []
+    const i = nextStates.indexOf(state)
+    if (i >= 0) nextStates = nextStates.filter((s) => s !== state)
+    else nextStates = [...nextStates, state]
+    setNgOpen((prev) => ({ ...prev, [name]: true }))
+    void persistAssignments({ ...(assignments ?? {}), [name]: nextStates })
+  }
+
+  function ngToggleAll(name: string) {
+    const isAll = agentStates(assignments, name).includes(ALL_STATES_COVERAGE)
+    const next = isAll ? [] : [ALL_STATES_COVERAGE]
+    setNgOpen((prev) => ({ ...prev, [name]: true }))
+    void persistAssignments({ ...(assignments ?? {}), [name]: next })
   }
 
   return (
@@ -278,6 +321,53 @@ function AgentRoute() {
           </div>
         )}
       </div>
+
+      {canManage ? (
+        <>
+          <div className="card">
+            <div className="km-fhd" style={{ borderBottom: 'none' }}>
+              <div style={{ flex: 1, minWidth: 200 }}>
+                <div className="ct">Agihan Negeri</div>
+                <div className="cs">
+                  Lead baharu diagih automatik kepada agent yang menjaga negeri pelanggan · klik kad untuk tetapkan
+                </div>
+              </div>
+            </div>
+          </div>
+          {error ? (
+            <div className="lead-form-error" role="alert" data-testid="ag-ng-error">
+              {error}
+            </div>
+          ) : null}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12, maxWidth: 1560 }} data-testid="ag-ng-list">
+            {agentNames.length ? (
+              agentNames.map((name) => (
+                <NgCard
+                  key={name}
+                  name={name}
+                  branch={users.find((u) => String(u.name ?? '').trim() === name)?.cawangan}
+                  photoURL={
+                    typeof users.find((u) => String(u.name ?? '').trim() === name)?.photoURL === 'string'
+                      ? String(users.find((u) => String(u.name ?? '').trim() === name)?.photoURL)
+                      : undefined
+                  }
+                  assignments={assignments}
+                  open={!!ngOpen[name]}
+                  busy={assignBusy}
+                  onToggleOpen={() => setNgOpen((prev) => ({ ...prev, [name]: !prev[name] }))}
+                  onToggleState={(state) => ngToggle(name, state)}
+                  onToggleAll={() => ngToggleAll(name)}
+                />
+              ))
+            ) : (
+              <div className="card empty">
+                <div className="empty-t">Tiada agent aktif</div>
+                <div className="empty-s">Luluskan akses agent terlebih dahulu untuk menetapkan agihan negeri</div>
+              </div>
+            )}
+          </div>
+        </>
+      ) : null}
 
       {canManage && showAdd ? (
         <UserFormModal
@@ -657,6 +747,121 @@ function UserFormModal({
           </div>
         </form>
       </div>
+    </div>
+  )
+}
+
+const Chevron = () => (
+  <svg
+    width="16"
+    height="16"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2.5"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <polyline points="6 9 12 15 18 9" />
+  </svg>
+)
+
+function NgCard({
+  name,
+  branch,
+  photoURL,
+  assignments,
+  open,
+  busy,
+  onToggleOpen,
+  onToggleState,
+  onToggleAll,
+}: {
+  name: string
+  branch?: unknown
+  photoURL?: string
+  assignments: StateAssignments | null
+  open: boolean
+  busy: boolean
+  onToggleOpen: () => void
+  onToggleState: (state: string) => void
+  onToggleAll: () => void
+}) {
+  const states = agentStates(assignments, name)
+  const isAll = states.includes(ALL_STATES_COVERAGE)
+  const sum = isAll ? (
+    <span className="ng-sum" style={{ background: '#e7f6ec', color: '#15803d' }}>Semua Negeri</span>
+  ) : states.length ? (
+    <span className="ng-sum" style={{ background: '#e8f0ff', color: '#1d4ed8' }}>{states.length} negeri</span>
+  ) : (
+    <span className="ng-sum" style={{ background: '#f2f5fb', color: '#8a95ab' }}>Belum ditetapkan</span>
+  )
+
+  return (
+    <div className="ng-card" data-testid={`ag-ng-card-${name}`}>
+      <div
+        className="ng-hd"
+        data-testid={`ag-ng-head-${name}`}
+        onClick={onToggleOpen}
+        role="button"
+        aria-expanded={open}
+        tabIndex={0}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault()
+            onToggleOpen()
+          }
+        }}
+      >
+        <Avatar name={name} photoURL={photoURL} size={38} />
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ fontSize: '16.5px', fontWeight: 700, textTransform: 'uppercase' }}>{name}</div>
+          <div style={{ fontSize: '14px', color: '#79869e', marginTop: 2 }}>
+            {typeof branch === 'string' && branch ? branch : '—'}
+          </div>
+        </div>
+        {sum}
+        <span style={{ display: 'flex', transform: `rotate(${open ? 180 : 0}deg)`, transition: 'transform .15s' }}>
+          <Chevron />
+        </span>
+      </div>
+      {open ? (
+        <div className="ng-body">
+          <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 12 }}>
+            <button
+              type="button"
+              className={`ng-all${isAll ? ' on' : ''}`}
+              data-testid={`ag-ng-all-${name}`}
+              onClick={onToggleAll}
+              disabled={busy}
+            >
+              Semua Negeri (HQ)
+            </button>
+          </div>
+          {ZONES_BY_STATE.map(([zone, zoneStates]) => (
+            <div key={zone}>
+              <div className="ng-zn">{zone}</div>
+              <div className="ng-chips">
+                {zoneStates.map((s) => {
+                  const on = !isAll && states.includes(s)
+                  return (
+                    <button
+                      type="button"
+                      key={s}
+                      className={`ng-chip${on ? ' on' : ''}`}
+                      data-testid={`ag-ng-chip-${name}-${s}`}
+                      onClick={() => onToggleState(s)}
+                      disabled={busy}
+                    >
+                      {s}
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : null}
     </div>
   )
 }
