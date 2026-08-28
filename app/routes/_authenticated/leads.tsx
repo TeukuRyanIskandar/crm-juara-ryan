@@ -6,7 +6,7 @@ import { subscribeToLeads, type LeadRecord } from '../../lib/db/leads'
 import { subscribeToUsers } from '../../lib/db/users'
 import { subscribeToPackages } from '../../lib/db/packages'
 import { subscribeToCampaigns } from '../../lib/db/campaigns'
-import { activeAgentNames } from '../../lib/domain/agents'
+import { activeAgentNames, titleCaseName } from '../../lib/domain/agents'
 import { canonicalCampaigns } from '../../lib/domain/campaign-dedup'
 import { queryLeads, type LeadsQueryFilters } from '../../lib/domain/leads-query'
 import { visibleLeads } from '../../lib/domain/visibility'
@@ -159,7 +159,7 @@ function LeadsListRoute() {
               <option value="">Semua agent</option>
               {agentNames.map((name) => (
                 <option key={name} value={name}>
-                  {name}
+                  {titleCaseName(name)}
                 </option>
               ))}
             </select>
@@ -314,7 +314,7 @@ function LeadRow({ lead }: { lead: LeadRecord }) {
         <div>{String(lead.pakej ?? '—')}</div>
         <div className="ld-meta">{parseInt(String(lead.pax), 10) || 1} pax</div>
       </td>
-      <td>{String(lead.agent ?? '—')}</td>
+      <td>{titleCaseName(lead.agent) || '—'}</td>
       <td>{formatRM(lead.value)}</td>
       <td>
         <span className={`pill pill-${status.toLowerCase().replace(/\s+/g, '-')}`}>{status}</span>

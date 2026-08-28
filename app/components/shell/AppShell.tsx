@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import type { AppUser } from '../../lib/auth/auth-context'
+import { titleCaseName } from '../../lib/domain/agents'
 
 const ROLE_LABELS: Record<AppUser['role'], string> = {
   superadmin: 'Super Admin',
@@ -76,7 +77,7 @@ export function AppShell({
           </div>
 
           <div className="shell-header-user">
-            <div className="shell-user-name" data-testid="shell-user-name">{user.name}</div>
+            <div className="shell-user-name" data-testid="shell-user-name">{titleCaseName(user.name)}</div>
             <div className="shell-user-role">{ROLE_LABELS[user.role]}</div>
             <button type="button" className="shell-signout" onClick={onSignOut}>
               Log out

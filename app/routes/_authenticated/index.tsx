@@ -7,7 +7,7 @@ import { subscribeToUsers, type UserRecord } from '../../lib/db/users'
 import { subscribeToCampaigns, subscribeToCampaignHistory } from '../../lib/db/campaigns'
 import { subscribeToTargets, type ConfigInput } from '../../lib/db/config'
 import { canonicalCampaigns } from '../../lib/domain/campaign-dedup'
-import { activeAgentNames } from '../../lib/domain/agents'
+import { activeAgentNames, titleCaseName } from '../../lib/domain/agents'
 import { getMalaysiaToday, toInstant, type FirestoreDateInput } from '../../lib/domain/date'
 import {
   DASHBOARD_PRESETS,
@@ -770,7 +770,7 @@ function LeaderboardCard({
                 <div className="lb-rank">{i + 1}</div>
                 <AgentAvatar name={row.name} usersByName={usersByName} agentNames={agentNames} />
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div className="lb-name">{row.name}</div>
+                  <div className="lb-name">{titleCaseName(row.name)}</div>
                   <div className="lb-sub">{branch || '—'}</div>
                 </div>
                 <div style={{ textAlign: 'right' }}>
@@ -848,7 +848,7 @@ function ActivityCard({
                 </div>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div className="ac-txt">
-                    {activity.by || '?'} — {activity.act} ({activity.name.toUpperCase()})
+                    {titleCaseName(activity.by) || '?'} — {activity.act} ({activity.name.toUpperCase()})
                   </div>
                   <div className="ac-time">{relTime(activity.t)}</div>
                 </div>

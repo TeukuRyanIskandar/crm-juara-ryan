@@ -7,7 +7,7 @@ import { subscribeToUsers, saveUser, type UserRecord } from '../../lib/db/users'
 import { subscribeToLeads, updateLead } from '../../lib/db/leads'
 import { saveStateAssignments, subscribeToStateAssignments } from '../../lib/db/config'
 import { BRANCHES_BY_ZONE, ZONES_BY_STATE, zoneForBranch } from '../../lib/domain/geography'
-import { activeAgentNames } from '../../lib/domain/agents'
+import { activeAgentNames, titleCaseName } from '../../lib/domain/agents'
 import {
   ALL_STATES_COVERAGE,
   agentStates,
@@ -531,7 +531,7 @@ function AgentRow({
         <div style={{ display: 'flex', alignItems: 'center', gap: '13px' }}>
           <Avatar name={name || email} photoURL={typeof user.photoURL === 'string' ? user.photoURL : undefined} size={42} />
           <div>
-            <div className="ld-name">{name || '—'}</div>
+            <div className="ld-name">{titleCaseName(name) || '—'}</div>
             <div className="ld-meta" style={{ color: '#2563eb' }}>{email}</div>
           </div>
         </div>
@@ -815,7 +815,7 @@ function NgCard({
       >
         <Avatar name={name} photoURL={photoURL} size={38} />
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontSize: '16.5px', fontWeight: 700, textTransform: 'uppercase' }}>{name}</div>
+          <div style={{ fontSize: '16.5px', fontWeight: 700 }}>{titleCaseName(name)}</div>
           <div style={{ fontSize: '14px', color: '#79869e', marginTop: 2 }}>
             {typeof branch === 'string' && branch ? branch : '—'}
           </div>
