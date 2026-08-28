@@ -10,6 +10,7 @@ import { normalizePhoneMY } from '../../lib/domain/phone'
 import { getMalaysiaToday } from '../../lib/domain/date'
 import { agentMonthlyStat } from '../../lib/domain/team-leaderboard'
 import { ROLES, type Role } from '../../lib/domain/roles'
+import { titleCaseName } from '../../lib/domain/agents'
 
 export const Route = createFileRoute('/_authenticated/profile')({
   component: ProfileRoute,
@@ -272,7 +273,7 @@ function ProfileRoute() {
               </button>
             ) : null}
           </div>
-          <div className="pf-name" style={{ fontSize: 20, fontWeight: 700, marginTop: 14 }}>{me.name}</div>
+          <div className="pf-name" style={{ fontSize: 20, fontWeight: 700, marginTop: 14 }}>{titleCaseName(me.name)}</div>
           <div
             className="pf-role"
             style={{ display: 'inline-block', marginTop: 6, padding: '4px 12px', borderRadius: 999, background: rp.bg, color: rp.fg, fontSize: 13, fontWeight: 600 }}

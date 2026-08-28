@@ -16,6 +16,7 @@ import {
   type RoomMix,
 } from '../../lib/domain/room-mix'
 import { nextAgentForState, type AssignableLead, type StateAssignments } from '../../lib/domain/assignment'
+import { titleCaseName } from '../../lib/domain/agents'
 import { normalizePhoneMY } from '../../lib/domain/phone'
 import { getMalaysiaToday } from '../../lib/domain/date'
 import { isManager } from '../../lib/domain/roles'
@@ -350,12 +351,12 @@ export function LeadForm({ db, currentUser, agentNames, packages, campaignNames,
               <option value={AUTO_ASSIGN}>Auto ikut negeri</option>
               {agentNames.map((n) => (
                 <option key={n} value={n}>
-                  {n}
+                  {titleCaseName(n)}
                 </option>
               ))}
             </select>
           ) : (
-            <input className="f-in" id="lf-agent" value={currentUser.name} disabled />
+            <input className="f-in" id="lf-agent" value={titleCaseName(currentUser.name)} disabled />
           )}
         </div>
         <div className="f-row">

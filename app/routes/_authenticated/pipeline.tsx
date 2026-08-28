@@ -8,6 +8,7 @@ import { LEAD_STATUSES, type LeadStatus } from '../../lib/domain/lead-status'
 import { buildStatusChangePatch, pipelineColumns } from '../../lib/domain/pipeline'
 import { toNumber } from '../../lib/domain/numeric'
 import { formatRM } from '../../lib/format'
+import { titleCaseName } from '../../lib/domain/agents'
 
 export const Route = createFileRoute('/_authenticated/pipeline')({ component: PipelineRoute })
 
@@ -134,7 +135,7 @@ function PipelineRoute() {
                     >
                       <div className="pc-name">{String(lead.name ?? '—')}</div>
                       <div className="pc-state">
-                        {String(lead.negeri ?? '—')} · {String(lead.agent ?? '—')}
+                        {String(lead.negeri ?? '—')} · {titleCaseName(lead.agent) || '—'}
                       </div>
                       <div className="pc-ft">
                         <div className="pc-pk">{String(lead.pakej ?? '—')}</div>

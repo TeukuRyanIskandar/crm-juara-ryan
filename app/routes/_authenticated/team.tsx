@@ -5,7 +5,7 @@ import { useCollection } from '../../lib/hooks/use-collection'
 import { subscribeToLeads } from '../../lib/db/leads'
 import { subscribeToUsers, type UserRecord } from '../../lib/db/users'
 import { subscribeToTargets, type ConfigInput } from '../../lib/db/config'
-import { activeAgentNames } from '../../lib/domain/agents'
+import { activeAgentNames, titleCaseName } from '../../lib/domain/agents'
 import { getMalaysiaToday } from '../../lib/domain/date'
 import { BRANCHES_BY_ZONE, zoneForBranch } from '../../lib/domain/geography'
 import { rankAgentsByMonth, type AgentMonthlyStat } from '../../lib/domain/team-leaderboard'
@@ -306,7 +306,7 @@ function PodiumCard({
       <div className="head">
         <TeamAvatar name={entry.name} usersByName={usersByName} agentNames={agentNames} size={62} />
         <div style={{ minWidth: 0, flex: 1 }}>
-          <div className="name">{entry.name}</div>
+          <div className="name">{titleCaseName(entry.name)}</div>
           <div className="sub">{entry.branch}</div>
         </div>
       </div>
@@ -366,7 +366,7 @@ function AgentCard({
       <div className="top">
         <TeamAvatar name={entry.name} usersByName={usersByName} agentNames={agentNames} size={54} />
         <div style={{ minWidth: 0, flex: 1 }}>
-          <div className="name">{entry.name}</div>
+          <div className="name">{titleCaseName(entry.name)}</div>
           <div className="sub">{entry.branch}</div>
           <div className="tag">{teamTone(entry.pc)}</div>
         </div>
