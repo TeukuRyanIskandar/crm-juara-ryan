@@ -1,6 +1,20 @@
 <!DOCTYPE html>
 <html lang="ms">
 <head>
+<script type="module">
+  import { closedDate, parseCRMDate, normalizePhoneMY, validateLead } from './domain/leads.mjs';
+  import { normCampaignName, campaignUpdatedMs, canonicalCampaigns } from './domain/campaigns.mjs';
+  import { validateAgent, renameAgentCascade } from './domain/agents.mjs';
+  window.closedDate = closedDate;
+  window.parseCRMDate = parseCRMDate;
+  window.normalizePhoneMY = normalizePhoneMY;
+  window._validateLead = validateLead;
+  window.normCampaignName = normCampaignName;
+  window.campaignUpdatedMs = campaignUpdatedMs;
+  window._canonicalCampaigns = canonicalCampaigns;
+  window._validateAgent = validateAgent;
+  window._renameAgentCascade = renameAgentCascade;
+</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Juara Travel — Sistem CRM Umrah v10</title>
@@ -115,19 +129,16 @@ body.rail .s-chev{transform:rotate(180deg)}
 .kpi-hd{display:flex;align-items:center;gap:12px}
 .kpi-ic{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center}
 .kpi-lb{font-size:16px;font-weight:600;color:#5b6880}
-.kpi-row{display:flex;align-items:flex-end;gap:12px;margin-top:14px}
+.kpi-row{display:flex;align-items:flex-end;flex-wrap:wrap;gap:12px;margin-top:14px}
 .kpi-big{font-size:44px;font-weight:800;letter-spacing:-1.6px;line-height:1}
 .kpi-big .j{font-size:26px}
 .kpi-up{display:flex;align-items:center;gap:4px;background:#e7f6ec;color:#15803d;font-size:14.5px;font-weight:700;padding:5px 10px;border-radius:20px;margin-bottom:6px}
 .kpi-dn{background:#fdeaea;color:#b91c1c}
 .kpi-sub{font-size:14.5px;color:#79869e;margin-top:8px}
-.kpi-mid{font-size:36px;font-weight:800;letter-spacing:-1.2px;line-height:1}
-.kpi-mlb{font-size:13.5px;color:#79869e;margin-top:5px}
-.kpi-div{width:1px;height:44px;background:#e4e9f4}
 
-.grid2{display:grid;grid-template-columns:1.45fr 1fr;gap:18px;align-items:start}
+.grid2{display:grid;grid-template-columns:1.45fr 1fr;gap:18px;align-items:stretch}
 @media (max-width:980px){.grid2{grid-template-columns:1fr}}
-.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:18px;align-items:start}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:18px;align-items:stretch}
 
 /* Perlu Dihubungi */
 .fu-hd{display:flex;align-items:center;gap:14px;padding:20px 24px;background:#fff8ec;border-bottom:1px solid #f4e3c8}
@@ -149,6 +160,7 @@ body.rail .s-chev{transform:rotate(180deg)}
 .av38{width:38px;height:38px;font-size:16px}
 .av34{width:34px;height:34px;font-size:15px}
 .av58{width:58px;height:58px;font-size:23px}
+.av54{width:54px;height:54px;font-size:21px}
 
 .wa-btn{display:flex;align-items:center;gap:7px;background:#16a34a;color:#fff;font-size:15.5px;font-weight:700;padding:11px 16px;border-radius:11px;cursor:pointer;border:none}
 .wa-btn:hover{background:#15803d}
@@ -156,12 +168,8 @@ body.rail .s-chev{transform:rotate(180deg)}
 .sq-btn:hover{background:#f2f5fb}
 
 /* Sasaran */
-.tg-lb{font-size:16.5px;font-weight:600;color:#3c4a66}
-.tg-val{font-size:16.5px;font-weight:700}
-.tg-goal{color:#9aa5ba;font-weight:600}
 .tg-bar{height:14px;border-radius:8px;background:#eef1f8;overflow:hidden}
 .tg-bar>div{height:100%;border-radius:8px;transition:width .4s ease}
-.tg-note{font-size:14px;color:#8a95ab;margin-top:7px}
 
 /* Trend + status */
 .lg{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;color:#3c4a66}
@@ -178,7 +186,7 @@ body.rail .s-chev{transform:rotate(180deg)}
 /* Papan pendahulu / zon / aktiviti */
 .lb-row{display:flex;align-items:center;gap:14px;padding:11px 12px;border-radius:12px}
 .lb-rank{width:30px;font-size:17px;font-weight:800;text-align:center}
-.lb-name{font-size:16.5px;font-weight:700;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lb-name{font-size:16.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lb-br{font-size:14px;color:#79869e;margin-top:2px}
 .lb-sales{font-size:16.5px;font-weight:800}
 .lb-cl{font-size:13.5px;color:#79869e;margin-top:2px}
@@ -233,7 +241,8 @@ table.tbl{width:100%;border-collapse:collapse}
 .mdot{width:4px;height:4px;border-radius:50%;background:#c3cbdb;flex:none}
 .ld-pk{font-size:16.5px;font-weight:600}
 .ld-pks{font-size:15px;color:#68758f;margin-top:3px}
-.ld-ag{font-size:16px;font-weight:600;text-transform:uppercase}
+.ld-ag{font-size:16px;font-weight:600}
+.agn-name{font-size:17px;font-weight:700;letter-spacing:.2px}
 .ld-val{font-size:17.5px;font-weight:800;white-space:nowrap}
 .ld-upd{font-size:15.5px;color:#68758f;white-space:nowrap}
 .pill{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:22px;font-size:15px;font-weight:700}
@@ -261,32 +270,26 @@ table.tbl{width:100%;border-collapse:collapse}
 .empty-s{font-size:15px;color:#8a95ab;margin-top:6px}
 
 /* ── Pipeline ── */
-.pipe{display:flex;gap:16px;overflow-x:auto;padding-bottom:12px;align-items:flex-start}
-.col{width:320px;flex:none;background:#f7f9fd;border:1px solid #e4e9f4;border-radius:18px;padding:16px;transition:border-color .12s,background .12s}
+.pipe-filter{margin-bottom:14px}
+select.pipe-agent-sel{width:auto;min-width:220px;max-width:280px}
+.pipe{display:flex;gap:10px;overflow-x:auto;padding-bottom:12px;align-items:flex-start}
+.col{width:204px;flex:none;background:#f7f9fd;border:1px solid #e4e9f4;border-radius:16px;padding:11px;transition:border-color .12s,background .12s}
 .col.over{border-color:#2563eb;background:#f0f6ff}
-.col-hd{display:flex;align-items:center;gap:10px;padding:0 4px 14px}
-.col-dot{width:12px;height:12px;border-radius:4px}
-.col-tt{flex:1;font-size:18px;font-weight:800}
-.col-ct{font-size:15px;font-weight:700;background:#e6ebf6;color:#4a5568;padding:4px 11px;border-radius:20px}
-.col-total{font-size:15px;color:#68758f;padding:0 4px 14px}
-.col-cards{display:flex;flex-direction:column;gap:11px}
-.pcard{background:#fff;border:1px solid #e4e9f4;border-radius:14px;padding:15px;box-shadow:0 1px 3px rgba(15,23,42,.05);cursor:grab}
+.col-hd{display:flex;align-items:center;gap:8px;padding:0 3px 11px}
+.col-dot{width:11px;height:11px;border-radius:4px}
+.col-tt{flex:1;font-size:16px;font-weight:800}
+.col-ct{font-size:13.5px;font-weight:700;background:#e6ebf6;color:#4a5568;padding:3px 10px;border-radius:20px}
+.col-total{font-size:15px;color:#68758f;padding:0 3px 11px}
+.col-cards{display:flex;flex-direction:column;gap:8px}
+.pcard{background:#fff;border:1px solid #e4e9f4;border-radius:10px;padding:11px 12px;box-shadow:0 1px 3px rgba(15,23,42,.05);cursor:grab}
 .pcard:active{cursor:grabbing}
 .pcard.drag{opacity:.4}
-.pc-name{font-size:16.5px;font-weight:700;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pc-state{font-size:14.5px;color:#79869e;margin-top:2px}
-.pc-ft{display:flex;align-items:center;justify-content:space-between;margin-top:13px;padding-top:13px;border-top:1px solid #f0f3f9}
-.pc-pk{font-size:15px;color:#68758f}
-.pc-val{font-size:16.5px;font-weight:800}
+.pc-name{font-size:16px;font-weight:700;text-transform:uppercase;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc-val2{display:inline-block;margin-top:8px;font-size:15px;font-weight:800;color:#15803d;background:#e7f6ec;padding:4px 10px;border-radius:8px;white-space:nowrap}
 .col-more{margin-top:11px;padding:12px;text-align:center;font-size:15px;font-weight:700;color:#2563eb;cursor:pointer;border-radius:11px}
 .col-more:hover{background:#eef4ff}
 
 /* ── Prestasi Pasukan ── */
-.team{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:18px;max-width:1560px}
-.tm-name{font-size:18.5px;font-weight:800;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tm-sub{font-size:15px;color:#68758f;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tm-badge{font-size:15px;font-weight:700;padding:6px 12px;border-radius:20px;white-space:nowrap}
-.tm-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:20px}
 .tm-box{background:#f7f9fd;border-radius:12px;padding:13px 10px;text-align:center}
 .tm-v{font-size:23px;font-weight:800;letter-spacing:-.6px}
 .tm-l{font-size:13.5px;color:#79869e;margin-top:3px}
@@ -306,12 +309,12 @@ table.tbl{width:100%;border-collapse:collapse}
 .as-chip:hover{background:#eef2fa}
 .as-chip.on{border-color:#2563eb;background:#f0f6ff;color:#1d4ed8}
 .as-chip .sq{width:10px;height:10px;border-radius:3px}
-.js-name{font-size:17px;font-weight:700;text-transform:uppercase}
-.js-meta{font-size:15px;color:#68758f;margin-top:3px}
-.js-pk{font-size:16.5px;font-weight:600}
-.js-dep{display:flex;align-items:center;gap:8px;font-size:15px;color:#68758f;margin-top:3px}
-.js-cd{font-size:14px;font-weight:700}
-.dpill{display:inline-block;font-size:14.5px;font-weight:700;padding:7px 12px;border-radius:20px;white-space:nowrap}
+.js-name{font-size:17px;font-weight:700;text-transform:uppercase;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.js-meta{font-size:15px;color:#68758f;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.js-pk{font-size:16.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.js-dep{display:flex;align-items:center;gap:8px;font-size:15px;color:#68758f;margin-top:3px;white-space:nowrap}
+.js-cd{font-size:14.5px;font-weight:600;white-space:nowrap}
+.dpill{display:inline-block;font-size:15px;font-weight:700;padding:7px 12px;border-radius:20px;white-space:nowrap}
 .pay-row{display:flex;justify-content:space-between;font-size:14.5px;margin-bottom:6px}
 .pay-paid{font-weight:700}
 .pay-tot{color:#8a95ab}
@@ -321,20 +324,35 @@ table.tbl{width:100%;border-collapse:collapse}
 /* ── Kempen ── */
 .km-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}
 .km-dark{background:#0d1730;border-radius:18px;padding:22px 24px;color:#fff}
-.km-lb{font-size:15.5px;font-weight:600;color:#5b6880}
+.km-lb{font-size:14px;font-weight:600;color:#5b6880}
 .km-dark .km-lb{color:#9aa8c8}
-.km-big{font-size:38px;font-weight:800;letter-spacing:-1.2px;margin-top:10px}
-.km-sub{font-size:14.5px;color:#79869e;margin-top:6px}
+.km-big{font-size:30px;font-weight:800;letter-spacing:-1px;margin-top:9px}
+.km-sub{font-size:13px;color:#79869e;margin-top:6px}
 .km-dark .km-sub{color:#7f8db0}
-.km-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(400px,1fr));gap:18px}
-@media (max-width:520px){.km-grid{grid-template-columns:1fr}}
-.km-name{font-size:18.5px;font-weight:800}
-.km-period{font-size:15px;color:#68758f;margin-top:3px}
-.km-state{display:flex;align-items:center;gap:7px;font-size:15px;font-weight:700;padding:6px 13px;border-radius:20px;white-space:nowrap}
-.km-state .dot{width:9px;height:9px;border-radius:50%}
-.km-stats{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:20px}
-.km-sl{font-size:13.5px;color:#79869e}
-.km-sv{font-size:19px;font-weight:800;margin-top:4px}
+/* Ads-manager style list: one scannable row per campaign, columns stay aligned
+   down the page instead of a card grid whose stat blocks jump around. */
+.km-list{display:flex;flex-direction:column;gap:9px}
+.km-row{position:relative;background:#fff;border:1px solid #e4e9f4;border-radius:14px;padding:14px 46px 14px 16px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.km-row-edit{position:absolute;top:12px;right:10px;display:flex;cursor:pointer;padding:7px;border-radius:8px;color:#4a5568}
+.km-row-edit:hover{background:#f2f5fb}
+.km-row-main{display:flex;align-items:center;gap:12px;flex:1 1 240px;min-width:0;max-width:420px}
+.km-row-info{flex:1;min-width:0}
+.km-row-top{display:flex;align-items:center;gap:9px;min-width:0}
+.km-name{font-size:15.5px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.km-period{font-size:12.5px;color:#68758f;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.km-state{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:4px 11px;border-radius:20px;white-space:nowrap;flex:none}
+.km-state .dot{width:8px;height:8px;border-radius:50%}
+.km-row-stats{display:flex;gap:20px;flex:1 1 auto;flex-wrap:wrap}
+.km-row-stats>div{min-width:64px}
+.km-sl{font-size:12px;color:#79869e}
+.km-sv{font-size:15px;font-weight:800;margin-top:3px;white-space:nowrap}
+@media (max-width:760px){
+  .km-row{flex-direction:column;align-items:stretch;padding:13px 40px 13px 13px}
+  .km-row-main{max-width:none;flex:none}
+  .km-row-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;width:100%;margin-top:11px}
+  .km-row-stats>div{min-width:0}
+  .km-row-stats>div:last-child:nth-child(odd){grid-column:1/-1}
+}
 
 /* ── Laporan ── */
 .lp-bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
@@ -357,6 +375,11 @@ table.tbl{width:100%;border-collapse:collapse}
 .sr-sh{font-size:13.5px;color:#79869e}
 .mini-bar{height:11px;border-radius:7px;background:#eef1f8;overflow:hidden}
 .mini-bar>div{height:100%;border-radius:7px;transition:width .4s ease}
+.lp-chart{display:flex;align-items:flex-end;gap:14px;height:190px;padding:22px 24px 4px}
+.lp-bar-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+.lp-bar-val{font-size:12px;font-weight:700;color:#3c4a66;margin-bottom:6px;white-space:nowrap}
+.lp-bar-fill{width:100%;max-width:44px;border-radius:8px 8px 3px 3px;transition:height .35s ease}
+.lp-bar-lb{font-size:12.5px;margin-top:9px;white-space:nowrap}
 
 /* ── Agent ── */
 .ag-bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
@@ -364,8 +387,8 @@ table.tbl{width:100%;border-collapse:collapse}
 .ag-sv{font-size:22px;font-weight:800}
 .ag-sl{font-size:15px;color:#79869e;margin-left:7px}
 .role-pill{display:inline-block;font-size:15px;font-weight:700;padding:7px 13px;border-radius:20px;white-space:nowrap}
-.ag-br{font-size:16.5px}
-.ag-zn{font-size:14.5px;color:#79869e;margin-top:3px}
+.ag-br{font-size:16.5px;white-space:nowrap}
+.ag-zn{font-size:14.5px;color:#79869e;margin-top:3px;white-space:nowrap}
 .ag-held{font-size:17.5px;font-weight:800}
 .ag-last{font-size:15.5px;color:#68758f;white-space:nowrap}
 
@@ -402,12 +425,11 @@ table.tbl{width:100%;border-collapse:collapse}
 .rc-clear{display:flex;align-items:center;gap:9px;background:#fff;border:1.5px solid #e8d3ae;color:#b45309;border-radius:12px;padding:12px 18px;font-size:16px;font-weight:700;cursor:pointer}
 .rc-clear:hover{background:#fdf3e3}
 .rc-item{background:#fff;border:1px solid #e4e9f4;border-radius:16px;padding:18px 22px;display:flex;flex-wrap:wrap;align-items:center;gap:14px}
-.rc-name{font-size:17px;font-weight:700;text-transform:uppercase;color:#5b6880}
+.rc-name{font-size:17px;font-weight:700;text-transform:uppercase;letter-spacing:.2px;color:#5b6880}
 .rc-meta{font-size:15px;color:#8a95ab;margin-top:3px}
 .rc-by{font-size:15px;color:#68758f}
 .rc-reason{font-size:14.5px;color:#8a95ab;margin-top:3px}
-.rc-left{font-size:15.5px;font-weight:700;color:#b45309}
-.rc-when{font-size:14px;color:#8a95ab;margin-top:2px}
+.rc-when{font-size:14px;color:#8a95ab;margin-top:6px}
 .rc-restore{display:flex;align-items:center;gap:8px;background:#e8f0ff;color:#1d4ed8;font-size:15.5px;font-weight:700;padding:11px 16px;border-radius:11px;cursor:pointer;border:none}
 .rc-restore:hover{background:#d7e5ff}
 .ic44{width:44px;height:44px;border-radius:11px;display:flex;align-items:center;justify-content:center;cursor:pointer;border:none;flex:none}
@@ -415,7 +437,7 @@ table.tbl{width:100%;border-collapse:collapse}
 /* ── Profil ── */
 .pf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:18px;max-width:1200px;align-items:start}
 .pf-av{width:96px;height:96px;margin:0 auto;border-radius:50%;background:#7c3aed;color:#fff;display:flex;align-items:center;justify-content:center;font-size:38px;font-weight:800}
-.pf-name{font-size:22px;font-weight:800;margin-top:16px;text-transform:uppercase}
+.pf-name{font-size:22px;font-weight:800;margin-top:16px}
 .pf-role{display:inline-block;font-size:14.5px;font-weight:700;background:#f0e9ff;color:#6d28d9;padding:6px 14px;border-radius:20px;margin-top:10px;text-transform:uppercase}
 .pf-row{display:flex;align-items:center;gap:12px;background:#f7f9fd;border-radius:12px;padding:13px 15px}
 .pf-row span{font-size:16px;color:#3c4a66;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -435,6 +457,12 @@ table.tbl{width:100%;border-collapse:collapse}
 .tgl.on{background:#16a34a}
 .tgl span{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .18s}
 .tgl.on span{left:25px}
+.bf-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:15px;background:#f7f9fd;border-radius:12px}
+.bf-row.off{opacity:.55}
+.bf-name{font-size:16px;font-weight:700}
+.bf-meta{font-size:14px;color:#79869e;margin-top:3px}
+.ic-gy{background:#eef2fa}
+.ic-gy:hover{background:#e0e7f5}
 
 /* ── Settings ── */
 .st-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:18px;max-width:1300px;align-items:start}
@@ -453,6 +481,7 @@ table.tbl{width:100%;border-collapse:collapse}
 .rd.on .rd-dot{background:#2563eb}
 .rd-t{font-size:16.5px;font-weight:700}
 .rd-s{font-size:15px;color:#68758f;margin-top:3px}
+.bg-preview-box{border:1.5px dashed #e0e6f2;border-radius:14px;padding:18px;background:#f7f9fd}
 .tp-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:14px 15px;background:#f7f9fd;border-radius:12px}
 .tp-t{font-size:16.5px;font-weight:700}
 .tp-s{font-size:14.5px;color:#79869e;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:240px}
@@ -549,18 +578,34 @@ textarea.f-in{min-height:110px;resize:vertical;line-height:1.5}
 .ck-mini{height:9px;border-radius:6px;background:#eef1f8;overflow:hidden;min-width:120px;margin-top:7px}
 .ck-mini>div{height:100%;border-radius:6px;background:#16a34a}
 
+/* ── Tab (halaman Agent) ── */
+.ag-tabs{display:flex;gap:24px;border-bottom:1.5px solid #e4e9f4;margin:4px 0 18px}
+.ag-tab{padding:12px 2px;font-size:15px;font-weight:700;color:#8a95ab;cursor:pointer;border-bottom:2.5px solid transparent;user-select:none;display:flex;align-items:center;gap:9px;transition:.15s ease}
+.ag-tab:hover{color:#3c4a66}
+.ag-tab.on{color:#2563eb;border-bottom-color:#2563eb}
+.ag-tab-count{font-size:12.5px;font-weight:700;background:#f2f5fb;color:#8a95ab;padding:2px 9px;border-radius:10px}
+.ag-tab.on .ag-tab-count{background:#e8f0ff;color:#1d4ed8}
+
 /* ── Agihan negeri (halaman Agent) ── */
-.ng-card{background:#fff;border:1px solid #e4e9f4;border-radius:16px;overflow:hidden}
-.ng-hd{display:flex;align-items:center;gap:13px;padding:16px 20px;cursor:pointer}
-.ng-hd:hover{background:#f9fbff}
-.ng-body{padding:4px 20px 18px;border-top:1px solid #f0f3f9}
-.ng-zn{font-size:13px;font-weight:700;letter-spacing:.8px;color:#8a95ab;text-transform:uppercase;margin:14px 0 8px}
-.ng-chips{display:flex;flex-wrap:wrap;gap:8px}
-.ng-chip{font-size:14px;font-weight:600;padding:8px 14px;border-radius:20px;border:1.5px solid #e0e6f2;background:#fff;color:#4a5568;cursor:pointer;user-select:none}
-.ng-chip.on{background:#2563eb;border-color:#2563eb;color:#fff}
-.ng-all{font-size:13.5px;font-weight:700;padding:7px 14px;border-radius:20px;border:1.5px solid #e0e6f2;background:#fff;color:#5b6880;cursor:pointer;user-select:none}
-.ng-all.on{background:#16a34a;border-color:#16a34a;color:#fff}
+.ng-card{background:#fff;border:1px solid #e4e9f4;border-radius:16px;overflow:visible;display:flex;align-items:center;gap:13px;padding:16px 20px}
 .ng-sum{font-size:13.5px;font-weight:700;padding:5px 12px;border-radius:20px;white-space:nowrap}
+.ng-dd{position:relative}
+.ng-dd-btn{display:flex;align-items:center;gap:10px;padding:9px 14px;border-radius:12px;border:1.5px solid #e0e6f2;background:#fff;cursor:pointer;user-select:none}
+.ng-dd-btn:hover{background:#f9fbff}
+.ng-dd-btn.open{border-color:#2563eb}
+.ng-dd-chev{display:flex;transition:transform .15s}
+.ng-dd-btn.open .ng-dd-chev{transform:rotate(180deg)}
+.ng-dd-menu{display:none;position:absolute;top:calc(100% + 8px);right:0;width:300px;background:#fff;border:1px solid #e4e9f4;border-radius:14px;box-shadow:0 12px 32px rgba(15,23,42,.16);z-index:45;overflow:hidden}
+.ng-dd-menu.open{display:block;animation:fadeUp .12s ease}
+.ng-dd-all{display:flex;align-items:center;gap:10px;padding:13px 16px;font-size:14.5px;font-weight:700;color:#3c4a66;cursor:pointer;user-select:none;border-bottom:1px solid #f0f3f9}
+.ng-dd-all.on{background:#e7f6ec;color:#15803d}
+.ng-dd-all input{width:18px;height:18px;accent-color:#16a34a;cursor:pointer}
+.ng-dd-scroll{max-height:280px;overflow-y:auto;padding:6px 0 10px}
+.ng-dd-zone{font-size:11.5px;font-weight:700;letter-spacing:.8px;color:#8a95ab;text-transform:uppercase;margin:10px 16px 4px}
+.ng-dd-item{display:flex;align-items:center;gap:10px;padding:8px 16px;font-size:14.5px;font-weight:600;color:#4a5568;cursor:pointer;user-select:none}
+.ng-dd-item:hover{background:#f9fbff}
+.ng-dd-item input{width:17px;height:17px;accent-color:#2563eb;cursor:pointer}
+.ng-dd-item.disabled{opacity:.45;cursor:not-allowed}
 
 /* Kod Apps Script */
 .code-box{background:#0d1730;color:#c9d6f2;border-radius:14px;padding:18px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;line-height:1.55;max-height:300px;overflow:auto;white-space:pre}
@@ -581,11 +626,11 @@ textarea.f-in{min-height:110px;resize:vertical;line-height:1.5}
   .content{padding:22px 24px 44px}.wrap,.wrap18{gap:16px}.card{border-radius:14px}.pad{padding:17px 19px}
   .ct{font-size:17px}.cs{font-size:13px}.kpis{gap:14px;grid-template-columns:repeat(4,minmax(190px,1fr))}
   .kpi-ic{width:39px;height:39px}.kpi-lb{font-size:13.5px}.kpi-big{font-size:34px}.kpi-big .j{font-size:21px}
-  .kpi-mid{font-size:28px}.kpi-sub,.kpi-mlb{font-size:12.5px}.kpi-row{margin-top:11px}
+  .kpi-sub{font-size:12.5px}.kpi-row{margin-top:11px}
   .tbl th{padding:12px 15px;font-size:11.5px}.tbl td{padding:12px 15px}.ld-name{font-size:14.5px}.ld-meta{font-size:12.5px}
   .ld-pk,.ld-ag{font-size:14px}.ld-pks,.ld-upd{font-size:12.5px}.ld-val{font-size:15px}
   .pill{font-size:12.5px;padding:6px 11px}.chip,.btn-o,.btn-b{font-size:13.5px;padding:10px 14px}
-  .fu-name{font-size:14.5px}.fu-meta,.fu-silent{font-size:13px}.tm-name,.km-name{font-size:16px}
+  .fu-name{font-size:14.5px}.fu-meta,.fu-silent{font-size:13px}
   .pk-name{font-size:18px}.pk-desc{font-size:13.5px}.pk-price{font-size:23px}
 }
 .dash-filter{display:flex;flex-direction:column;align-items:flex-end;gap:8px;min-height:48px}
@@ -602,9 +647,10 @@ textarea.f-in{min-height:110px;resize:vertical;line-height:1.5}
 .dash-custom-sep{font-size:12.5px;color:#7b879d;font-weight:700}
 .dash-audit-note{font-size:11.5px;color:#7b879d;text-align:right;max-width:980px}
 .pkg-room-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px;padding-top:14px;border-top:1px solid #f0f3f9}
-.pkg-room{background:#f7f9fd;border-radius:10px;padding:10px;text-align:center}
-.pkg-room-lb{font-size:11px;color:#68758f;font-weight:700;text-transform:uppercase;letter-spacing:.35px}
-.pkg-room-val{font-size:17px;font-weight:800;margin-top:3px}
+.pkg-room{background:#f7f9fd;border-radius:10px;padding:10px 6px;text-align:center;min-width:0}
+.pkg-room-lb{font-size:11px;color:#68758f;font-weight:700;text-transform:uppercase;letter-spacing:0;white-space:nowrap}
+.pkg-room-val{font-size:17px;font-weight:800;margin-top:3px;white-space:nowrap}
+.pk-plb{white-space:nowrap}
 @media(max-width:900px){.dash-filter,.dash-filter-top{align-items:flex-start;justify-content:flex-start}.dash-presets{justify-content:flex-start}.dash-audit-note{text-align:left}}
 @media(max-width:650px){.pkg-room-grid{grid-template-columns:1fr}.dash-filter-top{display:block}.dash-filter-label{display:block;margin-bottom:8px}.dash-presets{display:flex;overflow-x:auto;flex-wrap:nowrap;justify-content:flex-start;padding-bottom:4px}.dash-period-badge{display:inline-block;margin-top:6px}.dash-custom{justify-content:flex-start}.dash-custom input{width:145px}.dash-audit-note{width:100%}}
 
@@ -627,17 +673,12 @@ textarea.f-in{min-height:110px;resize:vertical;line-height:1.5}
   .content{padding:24px 28px 52px}
   .wrap,.wrap18{max-width:1680px;margin-left:auto;margin-right:auto}
   .km-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
-  .km-stats{grid-template-columns:repeat(5,minmax(0,1fr))}
   .tbl th,.tbl td{padding-top:13px;padding-bottom:13px}
 }
-@media (min-width:1180px) and (max-width:1699px){.km-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (min-width:1700px){.km-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media (max-width:1179px){.km-grid{grid-template-columns:1fr}}
 @media (min-width:1280px) and (max-width:1500px){
   .hd{padding-left:24px;padding-right:24px}
   .content{padding-left:24px;padding-right:24px}
   .km-big{font-size:33px}
-  .km-name{font-size:17px}
 }
 
 </style>
@@ -783,9 +824,10 @@ button,input,select,textarea{font-size:inherit}
   .kpi-ic{width:36px;height:36px;border-radius:10px}.kpi-ic svg{width:20px;height:20px}
   .kpi-hd{gap:9px}.kpi-lb{font-size:12.2px!important}
   .kpi-row{margin-top:9px}.kpi-big{font-size:30px!important;letter-spacing:-1px}
-  .kpi-big .j{font-size:18px!important}.kpi-mid{font-size:23px!important;letter-spacing:-.7px}
-  .kpi-sub,.kpi-mlb{font-size:11.2px!important}.kpi-up{font-size:11px;padding:4px 7px;margin-bottom:2px}
-  .grid2,.grid3,.km-grid,.km-kpis,.tm-grid,.as-grid,.pk-grid,.st-grid{gap:14px!important}
+  .kpi-big .j{font-size:18px!important}
+  .kpi-sub{font-size:11.2px!important}.kpi-up{font-size:11px;padding:4px 7px;margin-bottom:2px}
+  .grid2,.grid3,.km-kpis,.as-grid,.pk-grid,.st-grid{gap:14px!important}
+  .km-list{gap:9px!important}
   .dashboard-section-space{margin-top:14px!important}
   .dash-filter-clean{margin-bottom:14px!important;padding:13px 15px!important;border-radius:14px!important}
   .dash-filter-clean .dash-filter-title{font-size:12.5px!important;min-width:120px!important}
@@ -824,7 +866,7 @@ button,input,select,textarea{font-size:inherit}
   .kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
   .grid3{grid-template-columns:repeat(2,minmax(0,1fr))!important}
   .grid3>.card:last-child:nth-child(odd){grid-column:1/-1}
-  .kpi-big{font-size:31px!important}.kpi-mid{font-size:24px!important}
+  .kpi-big{font-size:31px!important}
   .ct{font-size:15px}.cs{font-size:12px}
   .tbl th,.tbl td{padding:10px 11px!important}
 }
@@ -908,12 +950,12 @@ button,input,select,textarea{font-size:inherit}
   .kpi-hd{gap:8px;align-items:center}.kpi-ic{width:32px;height:32px;border-radius:9px}.kpi-ic svg{width:18px;height:18px}
   .kpi-lb{font-size:10.8px!important;line-height:1.25}.kpi-row{margin-top:9px!important;gap:7px}
   .kpi-big{font-size:25px!important;letter-spacing:-.8px!important}.kpi-big .j{font-size:15px!important}
-  .kpi-mid{font-size:20px!important;letter-spacing:-.5px!important}.kpi-sub,.kpi-mlb{font-size:9.8px!important;line-height:1.35}
-  .kpi-up{font-size:9.5px!important;padding:3px 6px!important;margin-bottom:1px!important}.kpi-div{height:32px}
+  .kpi-sub{font-size:9.8px!important;line-height:1.35}
+  .kpi-up{font-size:9.5px!important;padding:3px 6px!important;margin-bottom:1px!important}
   .dashboard-section-space{margin-top:12px!important}
   .grid2,.grid3{grid-template-columns:1fr!important;gap:12px!important}
   .grid3>.card:last-child:nth-child(odd){grid-column:auto}
-  .tg-lb,.tg-val{font-size:12.5px!important}.tg-sub{font-size:10.5px!important}.tg-bar{height:8px!important}
+  .target-label,.target-value{font-size:12.5px!important}.target-desc{font-size:10.5px!important}.tg-bar{height:8px!important}
   .lb-name{font-size:12.5px!important}.lb-sub,.lb-cl{font-size:10.5px!important}.lb-val{font-size:12px!important}
   .lb-row{padding:8px 0!important}.zone2-total{font-size:21px!important}.zone2-count{font-size:10px!important;padding:6px 9px!important}
   .zone2-list{gap:8px!important}.zone2-item{padding:10px 11px!important;border-radius:11px!important}.zone2-row{font-size:12px!important}.zone2-meta{font-size:10px!important}
@@ -951,12 +993,11 @@ button,input,select,textarea{font-size:inherit}
   .fu-more{padding:12px!important;font-size:11.5px!important}
 
   /* Other page grids */
-  .km-kpis,.km-grid,.tm-grid,.as-grid,.pk-grid,.st-grid,.f-grid,.room-alloc-row{grid-template-columns:1fr!important;gap:10px!important}
-  .km-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}.km-stats>div:last-child:nth-child(odd){grid-column:1/-1}
-  .km-name,.tm-name{font-size:13.5px!important}.km-period,.km-sl,.tm-sub{font-size:10.5px!important}.km-sv{font-size:14px!important}.km-state{font-size:10px!important;padding:5px 8px!important}
-  .pipe{gap:10px!important;padding-bottom:8px}.col{min-width:270px!important;width:270px!important}.col-tt{font-size:12px!important}.pc-name{font-size:11.5px!important}.pc-state,.pc-pk{font-size:9.8px!important}.pc-val{font-size:11px!important}
+  .km-kpis,.as-grid,.pk-grid,.st-grid,.f-grid,.room-alloc-row{grid-template-columns:1fr!important;gap:10px!important}
+  .pipe{gap:10px!important;padding-bottom:8px}.col{min-width:270px!important;width:270px!important}.col-tt{font-size:12px!important}.pc-name{font-size:11.5px!important}.pc-val2{font-size:11px!important}
   .pk-name{font-size:15px!important}.pk-desc{font-size:11px!important}.pk-price{font-size:19px!important}
-  .ng-hd{padding:12px!important}.ng-body{padding:3px 12px 13px!important}.ng-chip{font-size:10.5px!important;padding:7px 10px!important}
+  .ng-card{padding:12px!important}.ng-dd-menu{width:260px!important;right:-12px!important}.ng-dd-item{font-size:13px!important;padding:7px 12px!important}
+  .ag-tabs{gap:16px!important}.ag-tab{font-size:13.5px!important}
   .ck-row{padding:10px 11px!important;gap:9px!important}.ck-lb{font-size:11.5px!important}
 
   /* Forms and modal as a clean mobile sheet */
@@ -980,9 +1021,8 @@ button,input,select,textarea{font-size:inherit}
   .hd-sub{max-width:190px}
   .kpis{grid-template-columns:1fr 1fr!important;gap:8px!important}
   .kpis>.card{padding:10px!important}
-  .kpi-big{font-size:23px!important}.kpi-mid{font-size:18px!important}
-  .kpi-row[style*="gap:18px"]{gap:8px!important;flex-wrap:wrap}
-  .kpi-div{display:none}
+  .kpi-big{font-size:23px!important}
+  .kpi-row{gap:8px!important}
   .dash-filter-clean .dash-range-pill{width:100%;justify-content:center}
   .fu-row{grid-template-columns:34px minmax(0,1fr) auto!important;padding-inline:10px!important}
   .av46{width:34px!important;height:34px!important;font-size:13px!important}
@@ -1325,6 +1365,43 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   </div>
 </div>
 
+<!-- Modal: Borang Lead -->
+<div class="mo" id="m-form" onclick="if(event.target===this)cm('m-form')">
+  <div class="mo-box">
+    <div class="mo-hd">
+      <div class="mo-t" id="mf-title">Borang Baharu</div>
+      <button class="mo-x" onclick="cm('m-form')"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#3c4a66" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+    </div>
+    <input type="hidden" id="mf-id">
+    <div class="f-grid">
+      <div class="f-row"><div class="f-lb">Nama borang</div><input class="f-in" id="mf-name" placeholder="Contoh: Pakej RM4990 — FB Ads"></div>
+      <div class="f-row"><div class="f-lb">Pakej (pilihan)</div><select class="f-in" id="mf-pkg"></select></div>
+    </div>
+    <div class="f-row"><div class="f-lb">Kempen lalai (pilihan)</div><input class="f-in" id="mf-campaign" placeholder="Contoh: FB Ads Ogos"></div>
+    <div class="f-row">
+      <div class="f-lb">Agent bergilir</div>
+      <div id="mf-agents" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+    </div>
+    <div class="f-row" style="display:flex;align-items:center;justify-content:space-between;flex-direction:row">
+      <div class="f-lb" style="margin:0">Borang aktif</div>
+      <div class="tgl" id="mf-active-tgl" onclick="toggleMfActive()"><span></span></div>
+    </div>
+    <div class="f-row"><div class="f-lb">Pratonton borang</div><div id="mf-preview" class="bg-preview-box"></div></div>
+    <div class="f-row" id="mf-embed-wrap" style="display:none">
+      <div class="f-lb">Kod embed</div>
+      <div class="code-box" id="mf-embed" style="max-height:140px"></div>
+      <button class="btn-o" style="margin-top:10px;width:100%;justify-content:center" onclick="salinKodModal()"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#4a5568" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"></rect><path d="M9 8h6M9 12h6M9 16h3"></path></svg>Salin Kod Borang</button>
+    </div>
+    <div class="mo-ft" style="justify-content:space-between">
+      <button class="btn-ghost" id="mf-del" onclick="deleteFormAskModal()" style="color:#dc2626;border-color:#f6c9c9">Padam</button>
+      <div style="display:flex;gap:10px">
+        <button class="btn-ghost" onclick="cm('m-form')">Batal</button>
+        <button class="btn-b" onclick="saveForm()">Simpan</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- Modal: Kempen -->
 <div class="mo" id="m-camp" onclick="if(event.target===this)cm('m-camp')">
   <div class="mo-box">
@@ -1420,7 +1497,6 @@ function relTime(iso){
 }
 function initial(n){ return (String(n||'?').trim()[0] || '?').toUpperCase(); }
 function pct(a, b){ return b > 0 ? Math.min(100, Math.round(a / b * 100)) : 0; }
-function normalizePhoneMY(raw){ let p = (raw||'').replace(/\D/g,''); if (!p) return ''; if (p.indexOf('60') === 0) return p; if (p.indexOf('0') === 0) return '60' + p.slice(1); return '60' + p; }
 function tarikhLabel(raw){
   const s = (raw||'').toString().trim();
   if (!s) return 'Belum pasti';
@@ -1500,10 +1576,11 @@ const TESTIMONI_URL = 'https://www.facebook.com/share/v/1EEH2NCZLF/';
 /* ══════════════════ Keadaan data (Firestore / demo) ══════════════════ */
 let CU = null;                 // pengguna semasa {email,name,role,uid,photoURL,cawangan}
 let MODE = 'fs';               // 'fs' | 'demo'
-let allLeads = [], trashedLeads = [], allCamps = [], allCampHistory = [], allPkgs = [], allAgents = [], allUsers = [];
+let allLeads = [], trashedLeads = [], allCamps = [], allCampHistory = [], allPkgs = [], allAgents = [], allUsers = [], allForms = [];
 let TARGET = { pax:101, leads:2040, sales:500000, spend:11700 };
-let stateAssign = {}, pkgAssign = {};
+let stateAssign = {}, pkgAssign = {}, formCfg = {};
 let ALL_AGENTS = [];
+let mfAgents = [], mfActive = true;
 let notifItems = [], notifRead = 0;
 
 const S = {
@@ -1515,10 +1592,11 @@ const S = {
   aftersales:{ filter:'semua' },
   kempen:{ filter:'semua' },
   laporan:{ month:'', menu:false },
-  agent:{ filter:'semua', sortBranch:false, ngOpen:{} },
+  agent:{ filter:'semua', sortBranch:false, ngOpen:{}, tab:'list' },
   pakej:{ filter:'semua' },
   recycle:{},
-  profil:{ edit:false }
+  profil:{ edit:false },
+  borang:{}
 };
 const PER = 12;
 
@@ -1534,6 +1612,8 @@ function rebuildAgentList(){
   ALL_AGENTS = out;
 }
 function userByName(n){ return (allUsers||[]).filter(u => (u.name||'').trim() === n)[0] || null; }
+function titleCaseName(s){ return String(s||'').trim().toLowerCase().replace(/\b\p{L}/gu, c => c.toUpperCase()); }
+function displayNameOf(email){ const u = (allUsers||[]).find(x => (x.email||x._id||'').toLowerCase() === String(email||'').toLowerCase()); return (u && u.name) ? u.name : (email || '—'); }
 function agentPhone(n){ const u = userByName(n); if (u && u.phone) return u.phone; const a = (allAgents||[]).filter(x => x.name === n)[0]; return a ? (a.phone||'') : ''; }
 function avOf(n){ const i = ALL_AGENTS.indexOf(n); return AV[(i >= 0 ? i : 0) % AV.length]; }
 function avatar(name, color, size){ return '<div class="av av' + (size||42) + '" style="background:' + color + '">' + esc(initial(name)) + '</div>'; }
@@ -1541,28 +1621,7 @@ function agentAvatar(name, color, size){
   const u=userByName(name), px=parseInt(size)||42, url=u && u.photoURL ? String(u.photoURL) : '';
   return url ? '<img class="av av-img av'+px+'" src="'+esc(url)+'" alt="'+esc(name||'Profil')+'" referrerpolicy="no-referrer">' : avatar(name,color,px);
 }
-function normCampaignName(n){ return String(n||'').trim().toLowerCase().replace(/[–—−]/g,'-').replace(/\s+/g,' '); }
-function campaignUpdatedMs(k){ const d=parseCRMDate(k.updatedAt||k.createdAt||k.date||k.dateStart||0); return d && !isNaN(d.getTime()) ? d.getTime() : 0; }
-function campaignGroups(){
-  const g={};
-  (allCamps||[]).forEach(k=>{ const key=normCampaignName(k.name); if(!key) return; (g[key]||(g[key]=[])).push(k); });
-  return g;
-}
-function canonicalCampaigns(){
-  const out=[];
-  Object.keys(campaignGroups()).forEach(key=>{
-    const group=campaignGroups()[key].slice().sort((a,b)=>campaignUpdatedMs(b)-campaignUpdatedMs(a));
-    const base=Object.assign({},group[0]);
-    ['platform','dateStart','dateEnd','pakejLink'].forEach(f=>{ if(!base[f]){ const hit=group.find(x=>x[f]); if(hit) base[f]=hit[f]; } });
-    if(!(parseFloat(base.spend)>0)) base.spend=Math.max.apply(null,group.map(x=>parseFloat(x.spend)||0).concat([0]));
-    if(!(parseFloat(base.budget)>0)) base.budget=Math.max.apply(null,group.map(x=>parseFloat(x.budget)||0).concat([0]));
-    base.name=String(base.name||group[0].name||'').trim();
-    base._duplicateIds=group.slice(1).map(x=>x._id);
-    base._duplicateCount=base._duplicateIds.length;
-    out.push(base);
-  });
-  return out.sort((a,b)=>(a.name||'').localeCompare(b.name||''));
-}
+function canonicalCampaigns(){ return window._canonicalCampaigns(allCamps); }
 function uniqueCampHistory(){
   const seen={};
   (allCampHistory||[]).forEach(h=>{
@@ -1575,23 +1634,14 @@ function uniqueCampHistory(){
 }
 const isSuper = () => CU && CU.role === 'superadmin';
 const isMgr = () => CU && (CU.role === 'admin' || CU.role === 'superadmin');
+const isAgent = () => CU && CU.role === 'agent';
 
 /* ══════════════════ Kiraan ══════════════════ */
 function nowMY(){ return new Date(Date.now() + 8*3600000); }
 function curMo(){ const d = nowMY(); return { mo:d.getUTCMonth(), yr:d.getUTCFullYear() }; }
-function parseCRMDate(raw){
-  if (!raw) return new Date(0);
-  if (raw && typeof raw.toDate === 'function') return raw.toDate();
-  if (raw && raw.seconds) return new Date(raw.seconds * 1000);
-  if (raw instanceof Date) return raw;
-  const s = String(raw).trim();
-  if (/^\d{4}-\d{2}-\d{2}$/.test(s)){ const p=s.split('-').map(Number); return new Date(p[0],p[1]-1,p[2]); }
-  const d = new Date(raw); return isNaN(d.getTime()) ? new Date(0) : d;
-}
 function leadDate(l){ return parseCRMDate(l.createdAt || l.date || l.updatedAt); }
-function closedDate(l){ return parseCRMDate(l.closedAt || l.updatedAt || l.date || l.createdAt); }
 function inMonth(d, mo, yr){ return d.getMonth() === mo && d.getFullYear() === yr; }
-function visLeads(){ return (CU && CU.role === 'agent') ? allLeads.filter(l => l.agent === CU.name) : allLeads; }
+function visLeads(){ return (isAgent()) ? allLeads.filter(l => l.agent === CU.name) : allLeads; }
 function leadsMonth(mo, yr){ return visLeads().filter(l => inMonth(leadDate(l), mo, yr)); }
 function salesMonth(mo, yr){ return visLeads().filter(l => l.status === 'Closed' && inMonth(closedDate(l), mo, yr)); }
 function leadVal(l){ return parseFloat(l.value) || 0; }
@@ -1605,7 +1655,7 @@ function leadLastTouch(l){
 function senyapHari(l){ const t = leadLastTouch(l); return t == null ? 999 : Math.floor((Date.now() - t) / DAY); }
 function staleLeads(){
   let ls = allLeads.filter(l => l.status === 'Contacted');
-  if (CU && CU.role === 'agent') ls = ls.filter(l => l.agent === CU.name);
+  if (isAgent()) ls = ls.filter(l => l.agent === CU.name);
   return ls.map(l => ({ l:l, days:(leadLastTouch(l) ? Math.floor((Date.now() - leadLastTouch(l)) / DAY) : null) }))
     .filter(x => x.days === null || x.days >= 3)
     .sort((a,b) => ((b.days == null ? 999999 : b.days) - (a.days == null ? 999999 : a.days)));
@@ -1679,6 +1729,11 @@ function pickAgent(sel, negeri){
 }
 function pkgByName(n){ return allPkgs.filter(p => p.name === n)[0] || null; }
 function pkgPrice(n){ const p = pkgByName(n); return p ? (parseFloat(p.price)||0) : 0; }
+function pipeEstVal(l){
+  const real = leadVal(l); if (real) return real;
+  const base = pkgPrice(l.pakej); if (!base) return 0;
+  return base * leadPax(l) + (l.cutiSekolah ? CS_AMOUNT : 0);
+}
 function bilikPrice(pkg, kod){
   const p = pkgByName(pkg);
   if (p && p.bilik && p.bilik[kod]) return parseFloat(p.bilik[kod]) || 0;
@@ -1689,7 +1744,7 @@ function ckSiap(l){ return ckCount(l) === AS_CHECKLIST.length; }
 
 /* ══════════════════ Mesej WhatsApp ══════════════════ */
 function introMsg(l){
-  const nama = (l.name||'').trim(), agent = (l.agent || (CU && CU.name) || 'Juara Travel').trim();
+  const nama = (l.name||'').trim(), agent = titleCaseName(l.agent || (CU && CU.name) || 'Juara Travel');
   const pakej = (l.pakej||'').trim(), pax = leadPax(l), tarikh = (l.tarikh||'').trim();
   const adaTarikh = tarikh && !/belum/i.test(tarikh);
   let m = 'Assalamualaikum' + (nama ? ' ' + nama : '') + ' \uD83D\uDE4F\n\n';
@@ -1702,7 +1757,7 @@ function introMsg(l){
   return m;
 }
 function fuMsg(l){
-  const nama = (l.name||'').trim(), agent = (l.agent || (CU && CU.name) || 'Juara Travel').trim(), pakej = (l.pakej||'').trim();
+  const nama = (l.name||'').trim(), agent = titleCaseName(l.agent || (CU && CU.name) || 'Juara Travel'), pakej = (l.pakej||'').trim();
   let m = 'Assalamualaikum' + (nama ? ' ' + nama : '') + ' \uD83D\uDE4F\n\n';
   m += 'Saya ' + agent + ' dari Juara Travel. Nak share sikit testimoni jemaah untuk pakej ' + (pakej || 'Umrah') + ' ni, murah pun berbaloi sangat:\n';
   m += TESTIMONI_URL + '\n\n';
@@ -1891,7 +1946,7 @@ function followUpSection(limit){
       return `<div class="fu-row">
         ${avatar(l.name,avOf(l.agent),46)}
         <div style="flex:1 1 160px;min-width:140px"><div class="fu-name">${esc(l.name||'—')}</div><div class="fu-meta">${esc(l.phone||'—')} · ${esc(l.negeri||'—')} · ${esc(l.pakej||'—')}</div></div>
-        <div style="text-align:right;margin-right:6px"><div class="fu-days">${daysLabel}</div><div class="fu-st">${esc(l.status||'New')} · ${esc(l.agent||'—')}</div></div>
+        <div style="text-align:right;margin-right:6px"><div class="fu-days">${daysLabel}</div><div class="fu-st">${esc(l.status||'New')} · ${esc(titleCaseName(l.agent)||'—')}</div></div>
         <div style="display:flex;gap:8px"><button class="fu-wa" onclick="openFollowupAction('${l._id}')">${I.waW}<span>WhatsApp</span></button><button class="ic42 ic-ed" style="border:1.5px solid #e0e6f2;background:#fff" title="Kemaskini" onclick="editLead('${l._id}')">${I.pencil('#4a5568')}</button></div>
       </div>`;
     }).join('');
@@ -1920,11 +1975,9 @@ function renderDash(){
       </div>
       ${r.preset==='custom'?`<div class="dash-date-clean"><input type="date" value="${esc(S.dashboard.start)}" onchange="setDashCustom('start',this.value)"><span class="sep">hingga</span><input type="date" value="${esc(S.dashboard.end)}" onchange="setDashCustom('end',this.value)"></div>`:''}
       <div class="dash-note-line">Semua KPI, trend, status, jualan agent dan zon akan berubah ikut tempoh yang dipilih.</div>
-      ${!m.spendInfo.available?`<div class="dash-warning">Kos iklan, CPL dan ROAS hanya dipaparkan bila sistem ada <b>rekod spend sebenar</b> untuk tempoh tersebut. Untuk penapis seperti Semalam, 3 Hari, 7 Hari atau 30 Hari, sistem perlukan log spend harian mengikut tarikh. Jika tiada log, sistem akan paparkan “—” supaya tiada data anggaran.</div>`:''}
+      ${!m.spendInfo.available?`<div class="dash-warning">Kos iklan, CPL dan ROAS hanya dipaparkan bila sistem ada <b>rekod spend sebenar</b> untuk tempoh tersebut. Untuk filter seperti Semalam, 3 Hari, 7 Hari atau 30 Hari, sistem perlukan log spend harian mengikut tarikh. Jika tiada log, sistem akan paparkan “—” supaya tiada data anggaran.</div>`:''}
     </div>`;
 
-    const spendShown=m.spendInfo.available?fmtK(m.spend):'—';
-    const spendSub=m.spendInfo.available?`${esc(m.spendInfo.source)} · ${spendShown}`:esc(m.spendInfo.source);
     const kpis=`
     <div class="kpis">
       <div class="card pad">
@@ -1944,24 +1997,18 @@ function renderDash(){
       </div>
       <div class="card pad">
         <div class="kpi-hd"><div class="kpi-ic" style="background:#fdf0e0">${I.arrowUR(C.amber)}</div><div class="kpi-lb">Kos Iklan, CPL &amp; ROAS</div></div>
-        <div class="kpi-row" style="gap:18px">
-          <div><div class="kpi-mid">${m.spendInfo.available?'RM '+nf(m.spend):'—'}</div><div class="kpi-mlb">Spend</div></div>
-          <div class="kpi-div"></div>
-          <div><div class="kpi-mid">${m.cpl==null?'—':'RM '+m.cpl}</div><div class="kpi-mlb">CPL</div></div>
-          <div class="kpi-div"></div>
-          <div><div class="kpi-mid" style="color:#16a34a">${m.roas==null?'—':m.roas+'×'}</div><div class="kpi-mlb">ROAS</div></div>
-        </div>
-        <div class="kpi-sub">${spendSub}</div>
+        <div class="kpi-row"><div class="kpi-big" style="color:${m.roas!==null&&m.roas>=4?C.green:'#0f172a'}">${m.roas==null?'—':m.roas+'×'}</div></div>
+        <div class="kpi-sub">Spend ${m.spendInfo.available?'RM '+nf(m.spend):'—'} · CPL ${m.cpl==null?'—':'RM '+nf(m.cpl)}</div>
       </div>
     </div>`;
 
     const tg=[
-      {lb:'Pax',val:m.pax,sas:target.pax,warna:C.blue,teks:m.pax>=target.pax?'Sasaran bulanan tercapai 🎉':Math.max(0,target.pax-m.pax)+' pax lagi ke sasaran bulanan',vs:m.pax+' / '+target.pax},
-      {lb:'Leads',val:m.leads,sas:target.leads,warna:C.purple,teks:'Data sebenar '+m.leads+' lead dalam tempoh dipilih',vs:m.leads+' / '+target.leads},
+      {lb:'Pax',val:m.pax,sas:target.pax,warna:C.blue,teks:m.pax>=target.pax?'Sasaran bulanan tercapai 🎉':nf(Math.max(0,target.pax-m.pax))+' pax lagi ke sasaran bulanan',vs:nf(m.pax)+' / '+nf(target.pax)},
+      {lb:'Leads',val:m.leads,sas:target.leads,warna:C.purple,teks:'Data sebenar '+nf(m.leads)+' lead dalam tempoh dipilih',vs:nf(m.leads)+' / '+nf(target.leads)},
       {lb:'Jualan',val:m.sales,sas:target.sales,warna:C.green,teks:m.sales>=target.sales?'Sasaran bulanan tercapai 🎉':fmtK(Math.max(0,target.sales-m.sales))+' lagi ke sasaran bulanan',vs:fmtK(m.sales)+' / '+fmtK(target.sales)},
       {lb:'Belanja Iklan',val:m.spend,sas:target.spend,warna:C.amber,teks:!m.spendInfo.available?'Spend sebenar belum tersedia untuk tempoh ini':(m.spend<=target.spend?'Masih dalam bajet bulanan':'Melebihi bajet bulanan'),vs:(m.spendInfo.available?fmtK(m.spend):'—')+' / '+fmtK(target.spend)}
     ];
-    const tgHTML=tg.map(t=>`<div style="margin-top:16px"><div class="tg-row"><span class="tg-lb">${t.lb}</span><span class="tg-val">${t.vs}</span></div><div class="tg-bar"><div style="width:${pct(t.val,t.sas)}%;background:${t.warna}"></div></div><div class="tg-sub">${t.teks}</div></div>`).join('');
+    const tgHTML=`<div class="target-stack">${tg.map(t=>`<div class="target-item"><div class="target-head"><span class="target-label">${t.lb}</span><span class="target-value">${t.vs}</span></div><div class="tg-bar"><div style="width:${pct(t.val,t.sas)}%;background:${t.warna}"></div></div><div class="target-desc">${t.teks}</div></div>`).join('')}</div>`;
 
     const tr=dashTrendBuckets(r);
     const TP=tr.points.map(p=>({label:p.label,leads:leadsDashRange(p).length,closed:salesDashRange(p).length}));
@@ -1980,7 +2027,7 @@ function renderDash(){
     const donut=`<div style="display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin-top:18px"><div style="width:150px;height:150px;border-radius:50%;background:${fl.length?'conic-gradient('+seg+')':'#eef1f8'};display:flex;align-items:center;justify-content:center;flex:none"><div style="width:96px;height:96px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center"><div style="font-size:26px;font-weight:800;letter-spacing:-.8px">${fl.length}</div><div style="font-size:13px;color:#79869e">lead</div></div></div><div style="flex:1;min-width:170px">${STATUSES.map(s=>`<div style="display:flex;align-items:center;gap:10px;padding:5px 0"><span style="width:11px;height:11px;border-radius:4px;background:${PILL[s].dot};flex:none"></span><span style="flex:1;font-size:15.5px;font-weight:600;color:#3c4a66">${s}</span><span style="font-size:15.5px;font-weight:800">${stC[s]}</span></div>`).join('')}</div></div>`;
 
     const lb=ALL_AGENTS.map(n=>{const st=agentDashStat(n,r);return {n:n,sales:st.sales,closed:st.closed};}).sort((a,b)=>b.sales-a.sales).slice(0,5);
-    const lbHTML=lb.map((x,i)=>`<div class="lb-row${i===0?' top':''}"><div class="lb-rank">${i+1}</div>${agentAvatar(x.n,avOf(x.n),38)}<div style="flex:1;min-width:0"><div class="lb-name">${esc(x.n)}</div><div class="lb-sub">${esc((userByName(x.n)||{}).cawangan||'—')}</div></div><div style="text-align:right"><div class="lb-val">${fmtK(x.sales)}</div><div class="lb-cl">${x.closed} close</div></div></div>`).join('')||'<div class="empty-s" style="padding:14px 0">Tiada jualan dalam tempoh ini.</div>';
+    const lbHTML=lb.map((x,i)=>`<div class="lb-row${i===0?' top':''}"><div class="lb-rank">${i+1}</div>${agentAvatar(x.n,avOf(x.n),38)}<div style="flex:1;min-width:0"><div class="lb-name">${esc(titleCaseName(x.n))}</div><div class="lb-sub">${esc((userByName(x.n)||{}).cawangan||'—')}</div></div><div style="text-align:right"><div class="lb-val">${fmtK(x.sales)}</div><div class="lb-cl">${x.closed} close</div></div></div>`).join('')||'<div class="empty-s" style="padding:14px 0">Tiada jualan dalam tempoh ini.</div>';
 
     const zon={}; ZON_NEGERI.forEach(z=>zon[z[0]]=0);
     salesDashRange(r).forEach(l=>{const z=NEG2ZON[l.negeri]||'Lain';zon[z]=(zon[z]||0)+leadVal(l);});
@@ -1993,12 +2040,12 @@ function renderDash(){
     allLeads.forEach(l=>(l.activityLog||[]).forEach(g=>{const d=parseCRMDate(g.t);if(dateInDashRange(d,r))acts.push({t:g.t,act:g.act,by:g.by,name:l.name});}));
     acts.sort((a,b)=>new Date(b.t)-new Date(a.t));
     const tagOf=a=>/dicipta|baru/i.test(a)?['NEW','#e8f0ff',C.blue]:(/Closed/i.test(a)?['RM','#e7f6ec',C.green]:(/Recycle|padam/i.test(a)?['DEL','#fdeaea',C.red]:(/WhatsApp|WA/i.test(a)?['WA','#e7f6ec',C.green]:['EDIT','#fdf0e0',C.amber])));
-    const acHTML=acts.slice(0,5).map(a=>{const t=tagOf(a.act);return `<div class="ac-row"><div class="ac-tag" style="background:${t[1]};color:${t[2]}">${t[0]}</div><div style="flex:1;min-width:0"><div class="ac-txt">${esc(a.by||'?')} — ${esc(a.act)} (${esc((a.name||'').toUpperCase())})</div><div class="ac-time">${relTime(a.t)}</div></div></div>`;}).join('')||'<div class="empty-s" style="padding:14px 0">Tiada aktiviti dalam tempoh ini.</div>';
+    const acHTML=acts.slice(0,5).map(a=>{const t=tagOf(a.act);return `<div class="ac-row"><div class="ac-tag" style="background:${t[1]};color:${t[2]}">${t[0]}</div><div style="flex:1;min-width:0"><div class="ac-txt">${esc(titleCaseName(a.by)||'?')} — ${esc(a.act)} (${esc((a.name||'').toUpperCase())})</div><div class="ac-time">${relTime(a.t)}</div></div></div>`;}).join('')||'<div class="empty-s" style="padding:14px 0">Tiada aktiviti dalam tempoh ini.</div>';
 
     $('pg-dashboard').innerHTML=`<div class="wrap">${dashFilter}${kpis}
       <div class="card pad dashboard-section-space"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap"><div><div class="ct">Prestasi Sebenar vs Sasaran Bulanan</div><div class="cs">Data tempoh dipilih dibandingkan dengan sasaran bulanan tetap</div></div><div style="font-size:13px;color:#8a95ab;text-align:right">${esc(r.label)}</div></div>${tgHTML}</div>
-      <div class="grid2 dashboard-section-space"><div class="card pad"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><div><div class="ct">Trend Lead &amp; Close</div><div class="cs">${tr.mode} · ${esc(r.label)}</div></div><div style="display:flex;gap:16px;font-size:14.5px;font-weight:600;color:#3c4a66"><span style="display:flex;align-items:center;gap:7px"><span style="width:11px;height:11px;border-radius:4px;background:#2563eb"></span>Leads</span><span style="display:flex;align-items:center;gap:7px"><span style="width:11px;height:11px;border-radius:4px;background:#16a34a"></span>Close</span></div></div><div style="margin-top:16px">${trend}</div></div>
-        <div class="card pad"><div class="ct">Status Lead</div><div class="cs">Pecahan ${fl.length} lead · ${esc(r.label)}</div>${donut}</div></div>
+      <div class="grid2 dashboard-section-space"><div class="card pad" style="display:flex;flex-direction:column"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><div><div class="ct">Trend Lead &amp; Close</div><div class="cs">${tr.mode} · ${esc(r.label)}</div></div><div style="display:flex;gap:16px;font-size:14.5px;font-weight:600;color:#3c4a66"><span style="display:flex;align-items:center;gap:7px"><span style="width:11px;height:11px;border-radius:4px;background:#2563eb"></span>Leads</span><span style="display:flex;align-items:center;gap:7px"><span style="width:11px;height:11px;border-radius:4px;background:#16a34a"></span>Close</span></div></div><div style="margin-top:16px;flex:1;display:flex;align-items:center">${trend}</div></div>
+        <div class="card pad" style="display:flex;flex-direction:column"><div class="ct">Status Lead</div><div class="cs">Pecahan ${fl.length} lead · ${esc(r.label)}</div><div style="flex:1;display:flex;align-items:center">${donut}</div></div></div>
       <div class="grid3 dashboard-section-space"><div class="card pad"><div style="display:flex;align-items:center;gap:10px">${I.trophy}<div class="ct">Papan Pendahulu</div></div><div class="cs" style="margin-top:4px">${esc(r.label)}</div><div style="margin-top:14px">${lbHTML}</div></div>
         <div class="card pad">${znHTML}</div>
         <div class="card pad"><div class="ct">Aktiviti Terkini</div><div class="cs">${esc(r.label)}</div><div style="margin-top:14px">${acHTML}</div></div></div>
@@ -2042,9 +2089,9 @@ function renderLeads(){
   const advOn=adv.agent||adv.pakej||adv.negeri||adv.camp||adv.senyap;
   const opt=(arr,cur)=>'<option value="">Semua</option>'+arr.map(v=>`<option${v===cur?' selected':''}>${esc(v)}</option>`).join('');
   const advPanel=`<div class="lead-adv-wrap">
-    <button type="button" class="btn-o${advOn?' on':''}" onclick="toggleAdv(event)">${I.filter}Penapis Lanjutan</button>
+    <button type="button" class="btn-o${advOn?' on':''}" onclick="toggleAdv(event)">${I.filter}Filter Lanjutan</button>
     <div class="adv${f.advOpen?' open':''}" onclick="event.stopPropagation()">
-      ${(CU&&CU.role==='agent')?'':`<div class="adv-lb">Agent</div><select onchange="setAdv('agent',this.value)">${opt(ALL_AGENTS,adv.agent)}</select>`}
+      ${isAgent()?'':`<div class="adv-lb">Agent</div><select onchange="setAdv('agent',this.value)"><option value="">Semua</option>${ALL_AGENTS.map(n=>`<option value="${esc(n)}"${n===adv.agent?' selected':''}>${esc(titleCaseName(n))}</option>`).join('')}</select>`}
       <div class="adv-lb">Pakej</div><select onchange="setAdv('pakej',this.value)">${opt(allPkgs.map(p=>p.name),adv.pakej)}</select>
       <div class="adv-lb">Negeri</div><select onchange="setAdv('negeri',this.value)">${opt(NEGERI_LIST,adv.negeri)}</select>
       <div class="adv-lb">Kempen</div><select onchange="setAdv('camp',this.value)">${opt(canonicalCampaigns().map(k=>k.name),adv.camp)}</select>
@@ -2065,7 +2112,7 @@ function renderLeads(){
         <div><button type="button" class="ld-name ld-name-link" title="Klik untuk kemaskini lead" onclick="editLead('${l._id}')">${esc(l.name||'—')}</button>
         <div class="ld-meta">${esc(l.phone||'—')}<span class="mdot"></span>${esc(l.negeri||'—')}</div></div></div></td>
       <td><div class="ld-pk">${esc(l.pakej||'—')}</div><div class="ld-pks">${leadPax(l)} pax · ${esc(tarikhLabel(l.tarikh))}</div></td>
-      <td><div style="display:flex;align-items:center;gap:11px">${agentAvatar(l.agent,avOf(l.agent),34)}<div class="ld-ag">${esc(l.agent||'—')}</div></div></td>
+      <td><div style="display:flex;align-items:center;gap:11px">${agentAvatar(l.agent,avOf(l.agent),34)}<div class="ld-ag">${esc(titleCaseName(l.agent)||'—')}</div></div></td>
       <td class="r"><div class="ld-val">${leadVal(l)?fmtRM(leadVal(l)):'—'}</div></td>
       <td>${pillHTML(l.status||'New')}</td>
       <td>${upd}</td>
@@ -2099,7 +2146,7 @@ function renderLeads(){
         <thead><tr><th>Pelanggan</th><th>Pakej &amp; Pax</th><th>Agent</th><th class="r">Nilai</th><th>Status</th><th>${f.followupMode?'Tempoh Senyap':'Dikemaskini'}</th><th class="r">Tindakan</th></tr></thead>
         <tbody>${rows}</tbody></table></div>
       <div class="tfoot"><div class="tfoot-txt">Menunjukkan <b>${show.length}</b> daripada ${list.length} lead</div><div class="pgs"><div class="pg${f.pageNo===1?' dis':''}" onclick="setPage(${f.pageNo-1})">Sebelum</div>${pgNums(f.pageNo,pages)}<div class="pg${f.pageNo===pages?' dis':''}" onclick="setPage(${f.pageNo+1})">Seterusnya</div></div></div>`
-      : `<div class="empty"><div class="empty-t">${f.followupMode?'Tiada lead perlu follow up':'Tiada lead ditemui'}</div><div class="empty-s">${f.followupMode?'Semua lead Contacted masih mempunyai kemas kini dalam 3 hari terakhir.':'Cuba tukar penapis atau kosongkan carian di atas'}</div></div>`}
+      : `<div class="empty"><div class="empty-t">${f.followupMode?'Tiada lead perlu follow up':'Tiada lead ditemui'}</div><div class="empty-s">${f.followupMode?'Semua lead Contacted masih mempunyai kemas kini dalam 3 hari terakhir.':'Cuba tukar filter atau kosongkan carian di atas'}</div></div>`}
     </div>
   </div>`;
 }
@@ -2115,24 +2162,23 @@ function pgNums(cur, pages){
 function renderPipeline(){
   const p = S.pipeline;
   const base = visLeads().filter(l => (!p.agent || l.agent === p.agent) && cocok(l, S.q));
-  const agenSel = (CU && CU.role === 'agent') ? '' : `
-    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:6px">
-      <div class="as-chip${!p.agent ? ' on' : ''}" onclick="setPipeAgen('')"><span class="sq" style="background:#9aa5ba"></span>Semua agent <span style="opacity:.6">${base.length}</span></div>
-      ${ALL_AGENTS.map(n => `<div class="as-chip${p.agent === n ? ' on' : ''}" onclick="setPipeAgen('${esc(n)}')"><span class="sq" style="background:${avOf(n)}"></span>${esc(n)}</div>`).join('')}
+  const agenSel = (isAgent()) ? '' : `
+    <div class="pipe-filter">
+      <select class="f-in pipe-agent-sel" onchange="setPipeAgen(this.value)">
+        <option value=""${!p.agent ? ' selected' : ''}>Semua agent (${base.length})</option>
+        ${ALL_AGENTS.map(n => `<option value="${esc(n)}"${p.agent === n ? ' selected' : ''}>${esc(titleCaseName(n))}</option>`).join('')}
+      </select>
     </div>`;
   const kols = STATUSES.map(s => {
     const ls = base.filter(l => l.status === s);
-    const tot = ls.reduce((a,l) => a + leadVal(l), 0);
+    const tot = ls.reduce((a,l) => a + pipeEstVal(l), 0);
     const lbl = s === 'Closed' ? fmtK(tot) + ' jualan' : (s === 'Lost' ? fmtK(tot) + ' terlepas' : fmtK(tot) + ' berpotensi');
     const exp = p.expand[s];
     const show = exp ? ls : ls.slice(0, 8);
     const cards = show.map(l => `
-      <div class="pcard" draggable="true" ondragstart="dragStart(event,'${l._id}')" ondragend="dragEnd(event)" onclick="editLead('${l._id}')">
-        <div style="display:flex;align-items:center;gap:10px">
-          ${avatar(l.name, avOf(l.agent), 34)}
-          <div style="flex:1;min-width:0"><div class="pc-name">${esc(l.name || '—')}</div><div class="pc-state">${esc(l.negeri || '—')} · ${esc(l.agent || '—')}</div></div>
-        </div>
-        <div class="pc-ft"><div class="pc-pk">${esc((l.pakej || '—').replace('Pakej ','')) } · ${leadPax(l)} pax</div><div class="pc-val">${leadVal(l) ? fmtRM(leadVal(l)) : '—'}</div></div>
+      <div class="pcard" style="border-left:4px solid ${PILL[s].dot}" draggable="true" ondragstart="dragStart(event,'${l._id}')" ondragend="dragEnd(event)" onclick="editLead('${l._id}')">
+        <div class="pc-name">${esc(l.name || '—')}</div>
+        <div class="pc-val2">${pipeEstVal(l) ? fmtRM(pipeEstVal(l)) : '—'}</div>
       </div>`).join('');
     return `
     <div class="col" id="col-${s.replace(' ','_')}" ondragover="dragOver(event,'${s}')" ondragleave="dragLeave('${s}')" ondrop="dropCol(event,'${s}')">
@@ -2143,55 +2189,6 @@ function renderPipeline(){
     </div>`;
   }).join('');
   $('pg-pipeline').innerHTML = `<div class="wrap18">${agenSel}<div class="pipe">${kols}</div></div>`;
-}
-
-/* ══════════════════ Prestasi Pasukan ══════════════════ */
-function renderTeam(){
-  const c = curMo();
-  const zons = ['Zon Tengah','Zon Utara','Zon Selatan','Zon Timur','Zon Borneo'];
-  const zonF = S.team.zon;
-  let names = ALL_AGENTS.filter(n => {
-    const u = userByName(n);
-    return (!zonF || (u && zonCawangan(u.cawangan || '') === zonF)) &&
-      (!S.q || n.toLowerCase().indexOf(S.q.toLowerCase()) >= 0);
-  });
-  const perTgt = TARGET.sales / Math.max(1, ALL_AGENTS.length);
-  const cards = names.map(n => {
-    const st = agenStatBulan(n, c.mo, c.yr);
-    const u = userByName(n) || {};
-    const pc = pct(st.sales, perTgt);
-    const badge = pc >= 90 ? ['Terbaik','#fdf0e0',C.amberD] : (pc >= 75 ? ['Atas sasaran','#e7f6ec',C.greenD] : (pc >= 50 ? ['Sederhana','#e8f0ff',C.blueD] : ['Perlu bantuan','#fdf0e0',C.amberD]));
-    const bwarna = pc >= 75 ? C.green : (pc >= 50 ? C.blue : C.amber);
-    return `<div class="card pad">
-      <div style="display:flex;align-items:flex-start;gap:13px">
-        ${agentAvatar(n, avOf(n), 58)}
-        <div style="flex:1;min-width:0">
-          <div class="tm-name">${esc(n)}</div>
-          <div class="tm-sub">${esc(u.cawangan || '—')}</div>
-        </div>
-        <span class="tm-badge" style="background:${badge[1]};color:${badge[2]}">${badge[0]}</span>
-      </div>
-      <div class="tm-grid">
-        <div class="tm-box"><div class="tm-v">${st.leads}</div><div class="tm-l">Leads</div></div>
-        <div class="tm-box"><div class="tm-v" style="color:${C.green}">${st.closed}</div><div class="tm-l">Close</div></div>
-        <div class="tm-box"><div class="tm-v">${st.pax}</div><div class="tm-l">Pax</div></div>
-        <div class="tm-box"><div class="tm-v">${st.leads ? Math.round(st.closed / st.leads * 100) : 0}%</div><div class="tm-l">Kadar</div></div>
-      </div>
-      <div style="margin-top:20px">
-        <div class="tm-brow"><span class="tm-blb">Jualan vs sasaran</span><span class="tm-bval">${fmtK(st.sales)}</span></div>
-        <div class="tm-bar"><div style="width:${pc}%;background:${bwarna}"></div></div>
-      </div>
-    </div>`;
-  }).join('');
-  const chips = [''].concat(zons).map(z => `<div class="as-chip${zonF === z ? ' on' : ''}" onclick="setTeamZon('${z}')"><span class="sq" style="background:${z ? C.blue : '#9aa5ba'}"></span>${z || 'Semua zon'}</div>`).join('');
-  $('pg-team').innerHTML = `
-  <div class="wrap18">
-    <div class="card"><div class="as-fhd" style="border-bottom:none">
-      <div style="flex:1;min-width:200px"><div class="ct">Prestasi Agent — ${MON[c.mo]} ${c.yr}</div><div class="cs">${ALL_AGENTS.length} agent aktif · sasaran ${fmtRM(Math.round(perTgt))} sebulan setiap agent</div></div>
-      ${chips}
-    </div></div>
-    ${names.length ? `<div class="team">${cards}</div>` : '<div class="card empty"><div class="empty-t">Tiada agent ditemui</div><div class="empty-s">Cuba tukar penapis zon anda</div></div>'}
-  </div>`;
 }
 
 /* ══════════════════ After Sales ══════════════════ */
@@ -2227,7 +2224,7 @@ function renderAfterSales(){
         <div><div class="js-name">${esc(l.name || '—')}</div>
         <div class="js-meta">${leadPax(l)} pax · ${esc(l.phone || '—')}</div></div></div></td>
       <td><div class="js-pk">${esc(l.pakej || '—')}</div>
-        <div class="js-dep">${esc(tarikhLabel(l.tarikh))}<span class="mdot"></span><span class="js-cd" style="color:#68758f">${esc(l.agent || '—')}</span></div></td>
+        <div class="js-dep">${esc(tarikhLabel(l.tarikh))}<span class="mdot"></span><span class="js-cd" style="color:#68758f">${esc(titleCaseName(l.agent) || '—')}</span></div></td>
       <td>${dpill2(!!c[2], 'Siap')}</td>
       <td>${dpill2(!!c[3], 'Proses')}</td>
       <td>${dpill2(!!c[4], 'Selesai')}</td>
@@ -2256,7 +2253,7 @@ function renderAfterSales(){
       ${list.length ? `<div class="tblwrap"><table class="tbl">
         <thead><tr><th>Jemaah</th><th>Pakej &amp; Berlepas</th><th>Pasport</th><th>Visa</th><th>Briefing</th><th>Bayaran</th><th class="r">Tindakan</th></tr></thead>
         <tbody>${rows}</tbody></table></div>`
-      : '<div class="empty"><div class="empty-t">Tiada jemaah dalam penapis ini</div><div class="empty-s">Cuba tukar penapis atau kosongkan carian di atas</div></div>'}
+      : '<div class="empty"><div class="empty-t">Tiada jemaah dalam filter ini</div><div class="empty-s">Cuba tukar filter atau kosongkan carian di atas</div></div>'}
     </div>
   </div>`;
 }
@@ -2283,7 +2280,7 @@ function renderKempen(){
   const chips = [['semua','Semua','#9aa5ba'],['Aktif','Aktif',C.green],['Tamat','Tamat','#9aa5ba']].map(ch =>
     `<div class="as-chip${f === ch[0] ? ' on' : ''}" onclick="setKempenFilter('${ch[0]}')"><span class="sq" style="background:${ch[2]}"></span>${ch[1]}</div>`).join('');
 
-  const cards = list.map(k => {
+  const rows = list.map(k => {
     const on = campAktif(k);
     const ksp = campSpendFor(k, c.mo, c.yr);
     const kl = fl.filter(l => normCampaignName(l.campaign) === normCampaignName(k.name));
@@ -2292,15 +2289,20 @@ function renderKempen(){
     const kcpl = kl.length ? Math.round(ksp / kl.length) : null;
     const kroas = ksp > 0 ? +(ks / ksp).toFixed(1) : null;
     const tempoh = (k.dateStart || '—') + ' → ' + (k.dateEnd || 'berterusan');
-    return `<div class="card pad" style="position:relative">
-      <div class="pk-edit" style="display:flex;position:absolute" title="Kemaskini kempen" onclick="editCampaign('${k._id}')">${I.pencil('#4a5568')}</div>
-      <div style="display:flex;align-items:flex-start;gap:13px;padding-right:46px">
-        <div class="kpi-ic" style="background:#e8f0ff">${I.megaB}</div>
-        <div style="flex:1;min-width:0"><div class="km-name">${esc(k.name)}</div><div class="km-period">${esc(k.platform || 'Meta Ads')} · ${esc(tempoh)}</div></div>
-        <div class="km-state" style="background:${on ? '#e7f6ec' : '#fdf0e0'};color:${on ? C.greenD : C.amberD}"><span class="dot" style="background:${on ? C.green : C.amber}"></span>${on ? 'Aktif' : 'Tamat'}</div>
+    return `<div class="km-row">
+      <div class="km-row-edit" title="Kemaskini kempen" onclick="editCampaign('${k._id}')">${I.pencil('#4a5568')}</div>
+      <div class="km-row-main">
+        <div class="kpi-ic" style="background:#e8f0ff;flex:none">${I.megaB}</div>
+        <div class="km-row-info">
+          <div class="km-row-top">
+            <span class="km-name" title="${esc(k.name)}">${esc(k.name)}</span>
+            <span class="km-state" style="background:${on ? '#e7f6ec' : '#fdf0e0'};color:${on ? C.greenD : C.amberD}"><span class="dot" style="background:${on ? C.green : C.amber}"></span>${on ? 'Aktif' : 'Tamat'}</span>
+          </div>
+          <div class="km-period" title="${esc(k.platform || 'Meta Ads')} · ${esc(tempoh)}">${esc(k.platform || 'Meta Ads')} · ${esc(tempoh)}</div>
+        </div>
       </div>
-      <div class="km-stats">
-        <div><div class="km-sl">Spend sebenar</div><div class="km-sv">RM ${nf(ksp)}</div></div>
+      <div class="km-row-stats">
+        <div><div class="km-sl">Spend</div><div class="km-sv">RM ${nf(ksp)}</div></div>
         <div><div class="km-sl">Leads</div><div class="km-sv">${kl.length}</div></div>
         <div><div class="km-sl">Close</div><div class="km-sv">${kc.length}</div></div>
         <div><div class="km-sl">CPL</div><div class="km-sv">${kcpl!==null ? 'RM ' + nf(kcpl) : '—'}</div></div>
@@ -2318,14 +2320,14 @@ function renderKempen(){
       <div class="card pad"><div class="km-lb">ROAS Keseluruhan</div><div class="km-big" style="color:${C.green}">${m.roas!==null?m.roas+'×':'—'}</div><div class="km-sub">${spendInfo.available?(spend>0?fmtK(m.sales)+' pulangan':'Spend sebenar RM 0'):'Spend sebenar belum direkod'}</div></div>
     </div>
     <div class="card"><div class="as-fhd" style="border-bottom:none">
-      <div style="flex:1;min-width:220px"><div class="ct">Senarai Kempen</div><div class="cs">Satu kad bagi setiap nama kempen unik · data bulan semasa</div></div>
+      <div style="flex:1;min-width:220px"><div class="ct">Senarai Kempen</div><div class="cs">Satu baris bagi setiap nama kempen unik · data bulan semasa</div></div>
       <span class="data-actual">Data actual sahaja</span>
       ${duplicateCount ? `<span class="km-dup-note">${duplicateCount} rekod duplikat disorok</span>` : ''}
       ${duplicateCount && isSuper() ? `<button class="btn-ghost" onclick="cleanupDuplicateCampaigns()">Bersihkan Duplikat</button>` : ''}
       ${chips}
       ${isMgr() ? `<button class="btn-b" onclick="openAddCampaign()">${I.plusW}Tambah Kempen</button>` : ''}
     </div></div>
-    ${list.length ? `<div class="km-grid">${cards}</div>`
+    ${list.length ? `<div class="km-list">${rows}</div>`
       : '<div class="card empty"><div class="empty-t">Tiada kempen ditemui</div><div class="empty-s">Tambah kempen pertama anda dengan butang di atas</div></div>'}
   </div>`;
 }
@@ -2379,6 +2381,30 @@ function renderLaporan(){
   }).join('');
   const julat = enam.length ? enam[0].label.split(' ')[0] + ' – ' + enam[enam.length - 1].label : '';
 
+  const maxSales = Math.max.apply(null, enam.map(x => x.sales).concat([1]));
+  const chartCols = enam.map(x => {
+    const on = x === rec;
+    const h = Math.max(4, Math.round(x.sales / maxSales * 100));
+    return `<div class="lp-bar-col">
+      <div class="lp-bar-val">${x.sales ? fmtK(x.sales) : ''}</div>
+      <div class="lp-bar-fill" style="height:${h}%;background:${on ? C.blue : '#c7d5f0'}"></div>
+      <div class="lp-bar-lb" style="color:${on ? '#0f172a' : '#79869e'};font-weight:${on ? 800 : 600}">${x.label.split(' ')[0]}</div>
+    </div>`;
+  }).join('');
+
+  const agRows = ALL_AGENTS.map(n => {
+    const leadsN = fl.filter(l => l.agent === n).length;
+    const closedN = cl.filter(l => l.agent === n);
+    const salesN = closedN.reduce((s,l) => s + leadVal(l), 0);
+    const rate = leadsN ? Math.round(closedN.length / leadsN * 100) : 0;
+    return { n, leadsN, closed:closedN.length, salesN, rate };
+  }).filter(a => a.leadsN || a.closed).sort((a,b) => b.salesN - a.salesN);
+  const agTrs = agRows.map(a => `<tr>
+      <td><div style="display:flex;align-items:center;gap:11px">${agentAvatar(a.n,avOf(a.n),34)}<div class="ld-ag">${esc(titleCaseName(a.n))}</div></div></td>
+      <td class="r">${a.leadsN}</td><td class="r">${a.closed}</td>
+      <td class="r" style="font-weight:700;color:${a.rate >= 30 ? C.green : '#3c4a66'}">${a.rate}%</td>
+      <td class="r" style="font-weight:800">${fmtK(a.salesN)}</td></tr>`).join('');
+
   $('pg-laporan').innerHTML = `
   <div class="wrap18">
     <div class="lp-bar">
@@ -2406,10 +2432,18 @@ function renderLaporan(){
     </div>
     <div class="card">
       <div class="pad" style="padding-bottom:4px"><div class="ct">Perbandingan 6 Bulan</div><div class="cs">${esc(julat)}</div></div>
+      <div class="lp-chart">${chartCols}</div>
       ${enamF.length ? `<div class="tblwrap"><table class="tbl">
         <thead><tr><th>Bulan</th><th class="r">Leads</th><th class="r">Close</th><th class="r">Pax</th><th class="r">Jualan</th><th class="r">CPL</th><th class="r">ROAS</th></tr></thead>
         <tbody>${trs}</tbody></table></div>`
       : '<div class="empty"><div class="empty-t">Tiada bulan sepadan</div><div class="empty-s">Kosongkan carian untuk lihat semua bulan</div></div>'}
+    </div>
+    <div class="card" style="margin-top:18px">
+      <div class="pad" style="padding-bottom:4px"><div class="ct">Prestasi Agent Keseluruhan</div><div class="cs">${esc(MY_MONTHS[rec.mo])} ${rec.yr} · disusun ikut jualan tertinggi</div></div>
+      ${agRows.length ? `<div class="tblwrap"><table class="tbl">
+        <thead><tr><th>Agent</th><th class="r">Leads</th><th class="r">Close</th><th class="r">Kadar</th><th class="r">Jualan</th></tr></thead>
+        <tbody>${agTrs}</tbody></table></div>`
+      : '<div class="empty"><div class="empty-t">Tiada aktiviti agent bulan ini</div><div class="empty-s">Cuba pilih bulan lain</div></div>'}
     </div>
   </div>`;
 }
@@ -2433,7 +2467,7 @@ function renderAgent(){
     const held = allLeads.filter(l => l.agent === nm).length;
     return `<tr>
       <td><div style="display:flex;align-items:center;gap:13px">${agentAvatar(nm || u.email, avOf(nm), 42)}
-        <div><div class="ld-name">${esc(nm || '—')}</div><div class="ld-meta" style="color:#2563eb">${esc(u.email || '')}</div></div></div></td>
+        <div><div class="agn-name">${esc(titleCaseName(nm) || '—')}</div><div class="ld-meta" style="color:#2563eb">${esc(u.email || '')}</div></div></div></td>
       <td><span class="role-pill" style="background:${rp.bg};color:${rp.fg}">${ROLE_LB[u.role] || 'Agent'}</span></td>
       <td><div class="ag-br">${esc(u.cawangan || '—')}</div><div class="ag-zn">${esc(zonCawangan(u.cawangan || ''))}</div></td>
       <td class="r"><span class="ag-held">${held}</span></td>
@@ -2455,22 +2489,48 @@ function renderAgent(){
     const sum = isAll
       ? '<span class="ng-sum" style="background:#e7f6ec;color:#15803d">Semua Negeri</span>'
       : (st.length ? `<span class="ng-sum" style="background:#e8f0ff;color:#1d4ed8">${st.length} negeri</span>` : '<span class="ng-sum" style="background:#f2f5fb;color:#8a95ab">Belum ditetapkan</span>');
-    const body = !open ? '' : `<div class="ng-body">
-      <div style="display:flex;justify-content:flex-end;margin-top:12px"><div class="ng-all${isAll ? ' on' : ''}" onclick="ngToggleAll('${esc(n)}')">Semua Negeri (HQ)</div></div>
-      ${ZON_NEGERI.filter(z => z[0] !== 'Lain').concat([['Lain', ['Lain-lain']]]).map(z => `
-        <div class="ng-zn">${z[0]}</div>
-        <div class="ng-chips">${z[1].map(s => `<div class="ng-chip${(!isAll && st.indexOf(s) >= 0) ? ' on' : ''}" onclick="ngToggle('${esc(n)}','${esc(s)}')">${esc(s)}</div>`).join('')}</div>`).join('')}
+    const menu = `<div class="ng-dd-menu${open ? ' open' : ''}" onclick="event.stopPropagation()">
+      <label class="ng-dd-all${isAll ? ' on' : ''}"><input type="checkbox" ${isAll ? 'checked' : ''} onchange="ngToggleAll('${esc(n)}')">Semua Negeri (HQ)</label>
+      <div class="ng-dd-scroll">
+        ${ZON_NEGERI.map(z => `
+          <div class="ng-dd-zone">${esc(z[0])}</div>
+          ${z[1].map(s => `<label class="ng-dd-item${isAll ? ' disabled' : ''}"><input type="checkbox" ${(!isAll && st.indexOf(s) >= 0) ? 'checked' : ''} ${isAll ? 'disabled' : ''} onchange="ngToggle('${esc(n)}','${esc(s)}')">${esc(s)}</label>`).join('')}`).join('')}
+      </div>
     </div>`;
     return `<div class="ng-card">
-      <div class="ng-hd" onclick="ngOpen('${esc(n)}')">
-        ${agentAvatar(n, avOf(n), 38)}
-        <div style="flex:1;min-width:0"><div style="font-size:16.5px;font-weight:700;text-transform:uppercase">${esc(n)}</div>
-        <div style="font-size:14px;color:#79869e;margin-top:2px">${esc((userByName(n) || {}).cawangan || '—')}</div></div>
-        ${sum}
-        <span style="display:flex;transform:rotate(${open ? 180 : 0}deg);transition:transform .15s">${I.chev}</span>
-      </div>${body}
+      ${agentAvatar(n, avOf(n), 38)}
+      <div style="flex:1;min-width:0"><div style="font-size:16.5px;font-weight:700">${esc(titleCaseName(n))}</div>
+      <div style="font-size:14px;color:#79869e;margin-top:2px">${esc((userByName(n) || {}).cawangan || '—')}</div></div>
+      <div class="ng-dd">
+        <div class="ng-dd-btn${open ? ' open' : ''}" onclick="ngOpen(event,'${esc(n)}')">
+          ${sum}
+          <span class="ng-dd-chev">${I.chev}</span>
+        </div>
+        ${menu}
+      </div>
     </div>`;
   }).join('');
+
+  const tab = isSuper() ? S.agent.tab : 'list';
+  const tabs = !isSuper() ? '' : `<div class="ag-tabs">
+    <div class="ag-tab${tab === 'list' ? ' on' : ''}" onclick="setAgentTab('list')">Senarai Agent<span class="ag-tab-count">${allUsers.length}</span></div>
+    <div class="ag-tab${tab === 'negeri' ? ' on' : ''}" onclick="setAgentTab('negeri')">Agihan Negeri<span class="ag-tab-count">${ALL_AGENTS.length}</span></div>
+  </div>`;
+
+  const listView = `<div class="card">
+      <div class="as-fhd">
+        <div style="flex:1;min-width:200px"><div class="ct">Senarai Agent</div><div class="cs">${list.length} daripada ${allUsers.length} akaun dipaparkan</div></div>${chips}
+      </div>
+      ${list.length ? `<div class="tblwrap"><table class="tbl">
+        <thead><tr><th>Agent</th><th>Peranan</th><th>Cawangan</th><th class="r">Lead Dipegang</th><th>Akses</th><th>Aktif Terakhir</th><th class="r">Tindakan</th></tr></thead>
+        <tbody>${rows}</tbody></table></div>`
+      : '<div class="empty"><div class="empty-t">Tiada agent ditemui</div><div class="empty-s">Cuba tukar filter akses atau kosongkan carian</div></div>'}
+    </div>`;
+
+  const negeriView = `<div class="card"><div class="as-fhd" style="border-bottom:none">
+      <div style="flex:1;min-width:200px"><div class="ct">Agihan Negeri</div><div class="cs">Lead baharu diagih automatik kepada agent yang menjaga negeri pelanggan · klik kad untuk tetapkan</div></div>
+    </div></div>
+    <div style="display:flex;flex-direction:column;gap:12px;max-width:1560px">${ngCards}</div>`;
 
   $('pg-agent').innerHTML = `
   <div class="wrap18">
@@ -2482,20 +2542,8 @@ function renderAgent(){
       <div class="ag-stat"><span class="ag-sv">${tunggu}</span><span class="ag-sl">jemputan tertunggak</span></div>
       <div class="ag-stat"><span class="ag-sv">${CAWANGAN_COUNT}</span><span class="ag-sl">cawangan</span></div>
     </div>
-    <div class="card">
-      <div class="as-fhd">
-        <div style="flex:1;min-width:200px"><div class="ct">Senarai Agent</div><div class="cs">${list.length} daripada ${allUsers.length} akaun dipaparkan</div></div>${chips}
-      </div>
-      ${list.length ? `<div class="tblwrap"><table class="tbl">
-        <thead><tr><th>Agent</th><th>Peranan</th><th>Cawangan</th><th class="r">Lead Dipegang</th><th>Akses</th><th>Aktif Terakhir</th><th class="r">Tindakan</th></tr></thead>
-        <tbody>${rows}</tbody></table></div>`
-      : '<div class="empty"><div class="empty-t">Tiada agent ditemui</div><div class="empty-s">Cuba tukar penapis akses atau kosongkan carian</div></div>'}
-    </div>
-    ${isSuper() ? `
-    <div class="card"><div class="as-fhd" style="border-bottom:none">
-      <div style="flex:1;min-width:200px"><div class="ct">Agihan Negeri</div><div class="cs">Lead baharu diagih automatik kepada agent yang menjaga negeri pelanggan · klik kad untuk tetapkan</div></div>
-    </div></div>
-    <div style="display:flex;flex-direction:column;gap:12px;max-width:1560px">${ngCards}</div>` : ''}
+    ${tabs}
+    ${tab === 'negeri' && isSuper() ? negeriView : listView}
   </div>`;
 }
 
@@ -2560,8 +2608,8 @@ function renderRecycle(){
         <div><div class="rc-name">${esc(r.name || '—')}</div>
         <div class="rc-meta">${esc(r.phone || '—')} · ${esc(r.negeri || '—')} · ${esc(r.pakej || '—')} ${leadPax(r)} pax</div></div>
       </div>
-      <div style="min-width:190px"><div class="rc-by">Dipadam oleh <b style="color:#3c4a66">${esc(r.deletedBy || '—')}</b></div><div class="rc-reason">${esc(r.deletedReason || '')}</div></div>
-      <div style="text-align:right;min-width:100px"><div class="rc-left">${esc(r.status || '')}</div><div class="rc-when">${relTime(r.deletedAt)}</div></div>
+      <div style="min-width:190px"><div class="rc-by">Dipadam oleh <b style="color:#3c4a66">${esc(titleCaseName(displayNameOf(r.deletedBy)))}</b></div><div class="rc-reason">${esc(r.deletedReason || '')}</div></div>
+      <div style="text-align:right;min-width:100px">${pillHTML(r.status)}<div class="rc-when">${relTime(r.deletedAt)}</div></div>
       ${isMgr() ? `<button class="rc-restore" onclick="restoreLead('${r._id}')">${I.undo}Pulihkan</button>` : ''}
       ${isSuper() ? `<button class="ic44 ic-rd" title="Padam kekal" onclick="purgeAsk('${r._id}')">${I.xR}</button>` : ''}
     </div>`).join('');
@@ -2606,7 +2654,7 @@ function renderProfil(){
         <button class="pf-photo-edit" title="Tukar gambar profil" onclick="pilihFotoProfil()">${I.pencilW}</button>
       </div>
       <div class="pf-photo-actions"><button class="pf-photo-link" onclick="pilihFotoProfil()">Tukar gambar</button>${u.photoURL ? '<button class="pf-photo-link danger" onclick="buangFotoProfil()">Buang gambar</button>' : ''}</div>
-      <div class="pf-name">${esc(CU.name)}</div>
+      <div class="pf-name">${esc(titleCaseName(CU.name))}</div>
       <div class="pf-role" style="background:${rp.bg};color:${rp.fg}">${ROLE_LB[u.role] || 'Agent'}</div>
       <div style="display:flex;flex-direction:column;gap:12px;margin-top:24px;text-align:left">
         <div class="pf-row">${I.mail}<span>${esc(CU.email)}</span></div>
@@ -2649,6 +2697,19 @@ function renderProfil(){
 function renderSettings(){
   const boleh = isSuper();
   const script = buildAppsScript();
+  const formsHtml = allForms.length ? allForms.slice().sort((a,b) => (b.createdAt||'').localeCompare(a.createdAt||'')).map(f => {
+    const rota = f.agents || [];
+    const active = f.active !== false;
+    return `<div class="bf-row${active ? '' : ' off'}">
+      <div style="flex:1;min-width:220px">
+        <div class="bf-name">${esc(f.name)}</div>
+        <div class="bf-meta">${f.pkg ? esc(f.pkg) + ' · ' : ''}${rota.length ? 'Bergilir: ' + esc(rota.map(titleCaseName).join(' → ')) : 'Belum ada agent dipilih'}</div>
+      </div>
+      <div class="tgl${active ? ' on' : ''}" title="${active ? 'Aktif' : 'Tidak aktif'}" onclick="${boleh ? `toggleFormActive('${f._id}',${active})` : ''}"><span></span></div>
+      ${boleh ? `<button class="ic44 ic-gy" title="Salin kod" onclick="salinKodForm('${f._id}')">${I.doc.replace('#fff','#4a5568')}</button>
+      <button class="ic44 ic-gy" title="Kemaskini" onclick="editForm('${f._id}')">${I.pencil('#4a5568')}</button>` : ''}
+    </div>`;
+  }).join('') : '<div class="st-s">Belum ada borang lagi. Cipta borang pertama anda dengan butang di atas.</div>';
   $('pg-settings').innerHTML = `
   <div>
     <div class="st-grid">
@@ -2682,10 +2743,22 @@ function renderSettings(){
           <div><div class="st-t">Skrip WhatsApp</div><div class="st-s">Mesej intro &amp; follow-up dijana automatik dari data lead (nama, pakej, pax, tarikh) — tekan butang hijau pada mana-mana lead.</div></div>
         </div>
       </div>
+      <div class="card pad" style="grid-column:span 2">
+        <div style="display:flex;align-items:center;gap:13px;justify-content:space-between;flex-wrap:wrap">
+          <div style="display:flex;align-items:center;gap:13px">
+            <div class="st-ic" style="background:#e7f6ec">${I.share}</div>
+            <div><div class="st-t">Borang Lead</div><div class="st-s">Cipta seberapa banyak borang — setiap satu ada kod embed &amp; giliran agent sendiri</div></div>
+          </div>
+          ${boleh ? `<button class="btn-b" onclick="openAddForm()">${I.plusW}Borang Baharu</button>` : ''}
+        </div>
+        <div style="display:flex;flex-direction:column;gap:12px;margin-top:20px">${formsHtml}</div>
+        <div class="in-lb" style="margin-top:22px">URL Apps Script (satu sistem untuk semua borang — selepas anda deploy skrip di bawah)</div>
+        <input class="in-box" id="bg-endpoint" style="font-size:14px;font-weight:600" value="${esc(formCfg.endpoint || '')}" placeholder="https://script.google.com/macros/s/xxxx/exec" ${boleh ? 'onchange="simpanBorangEndpoint()"' : 'disabled'}>
+      </div>
       <div class="card pad">
         <div style="display:flex;align-items:center;gap:13px">
           <div class="st-ic" style="background:#fdf0e0">${I.link}</div>
-          <div><div class="st-t">Sambungan Borang (Apps Script)</div><div class="st-s">Salin dan tampal ke Google Apps Script untuk auto-masuk lead dari borang iklan</div></div>
+          <div><div class="st-t">Sambungan Borang (Apps Script)</div><div class="st-s">Langkah sekali sahaja — salin ke Google Apps Script supaya Borang Lead di atas boleh berfungsi</div></div>
         </div>
         <div class="code-box" id="script-code" style="margin-top:18px">${esc(script)}</div>
         <button class="btn-o" style="margin-top:14px" onclick="copyScript()">${I.doc.replace('#fff','#4a5568')}Salin Skrip</button>
@@ -2696,22 +2769,193 @@ function renderSettings(){
       : 'Data disimpan selamat dalam Firebase (' + esc(FB_PROJECT) + ') · perubahan disegerak serta-merta untuk semua agent'}</div>
   </div>`;
 }
+function fillFormPkgOptions(sel){
+  sel.innerHTML = '<option value="">— Tiada pakej khusus —</option>' + allPkgs.map(p => `<option value="${esc(p.name)}">${esc(p.name)}</option>`).join('');
+}
+function renderMfAgents(){
+  const box = $('mf-agents'); if (!box) return;
+  box.innerHTML = ALL_AGENTS.map(n => `<div class="as-chip${mfAgents.includes(n) ? ' on' : ''}" onclick="toggleMfAgent('${esc(n)}')"><span class="sq" style="background:${avOf(n)}"></span>${esc(titleCaseName(n))}</div>`).join('') || '<div class="st-s">Tiada agent aktif.</div>';
+}
+function toggleMfAgent(n){
+  const i = mfAgents.indexOf(n);
+  if (i === -1) mfAgents.push(n); else mfAgents.splice(i, 1);
+  renderMfAgents();
+}
+function toggleMfActive(){
+  mfActive = !mfActive;
+  $('mf-active-tgl').className = 'tgl' + (mfActive ? ' on' : '');
+}
+function renderMfPreview(){
+  const box = $('mf-preview');
+  if (!box || !window.JTForm) return;
+  JTForm.render(box, { campaign:'pratonton', preview:true });
+}
+function openAddForm(){
+  if (!isSuper()){ toast('Hanya Super Admin boleh cipta borang.', true); return; }
+  $('mf-title').textContent = 'Borang Baharu';
+  $('mf-id').value = ''; $('mf-name').value = ''; $('mf-campaign').value = '';
+  fillFormPkgOptions($('mf-pkg')); $('mf-pkg').value = '';
+  mfAgents = []; mfActive = true;
+  renderMfAgents(); $('mf-active-tgl').className = 'tgl on';
+  $('mf-del').style.display = 'none';
+  $('mf-embed-wrap').style.display = 'none';
+  om('m-form');
+  renderMfPreview();
+}
+function editForm(id){
+  const f = allForms.filter(x => x._id === id)[0]; if (!f) return;
+  $('mf-title').textContent = 'Kemaskini Borang';
+  $('mf-id').value = id; $('mf-name').value = f.name || ''; $('mf-campaign').value = f.campaign || '';
+  fillFormPkgOptions($('mf-pkg')); $('mf-pkg').value = f.pkg || '';
+  mfAgents = (f.agents || []).slice(); mfActive = f.active !== false;
+  renderMfAgents(); $('mf-active-tgl').className = 'tgl' + (mfActive ? ' on' : '');
+  $('mf-del').style.display = isSuper() ? 'block' : 'none';
+  $('mf-embed-wrap').style.display = 'block';
+  $('mf-embed').textContent = buildFormEmbed(f);
+  om('m-form');
+  renderMfPreview();
+}
+async function saveForm(){
+  if (!isSuper()){ toast('Hanya Super Admin boleh ubah borang.', true); return; }
+  const name = $('mf-name').value.trim();
+  if (!name){ toast('Nama borang wajib.', true); return; }
+  const id = $('mf-id').value || null;
+  const data = { name:name, pkg:$('mf-pkg').value || '', campaign:$('mf-campaign').value.trim() || '', agents:mfAgents.slice(), active:mfActive };
+  if (!id){ data.rr = 0; data.createdAt = new Date().toISOString(); }
+  try {
+    const newId = await API.saveForm(id, data);
+    toast(id ? 'Borang dikemaskini.' : 'Borang dicipta.');
+    $('mf-id').value = newId;
+    $('mf-title').textContent = 'Kemaskini Borang';
+    $('mf-del').style.display = isSuper() ? 'block' : 'none';
+    $('mf-embed-wrap').style.display = 'block';
+    $('mf-embed').textContent = buildFormEmbed(Object.assign({ _id:newId }, data));
+  } catch(e){ toast('Ralat: ' + e.message, true); }
+}
+function deleteFormAskModal(){
+  const id = $('mf-id').value; if (!id) return;
+  deleteFormAsk(id);
+}
+function deleteFormAsk(id){
+  if (!isSuper()){ toast('Hanya Super Admin boleh padam borang.', true); return; }
+  const f = allForms.filter(x => x._id === id)[0];
+  cm('m-form');
+  $('mc-title').textContent = 'Padam Borang';
+  $('mc-body').innerHTML = `Borang <b>${esc(f ? f.name : '')}</b> akan dipadam kekal. Kod embed sedia ada akan berhenti berfungsi.`;
+  $('mc-ok').textContent = 'Padam borang';
+  $('mc-ok').classList.add('btn-danger');
+  $('mc-ok').onclick = async function(){ cm('m-confirm'); try { await API.deleteForm(id); toast('Borang dipadam.'); } catch(e){ toast('Ralat: ' + e.message, true); } };
+  om('m-confirm');
+}
+async function toggleFormActive(id, cur){
+  if (!isSuper()){ toast('Hanya Super Admin boleh ubah settings.', true); return; }
+  try { await API.saveForm(id, { active:!cur }); } catch(e){ toast('Ralat: ' + e.message, true); }
+}
+function buildFormEmbed(f){
+  const ep = esc(formCfg.endpoint || 'https://script.google.com/macros/s/xxxx/exec');
+  const camp = esc(f.campaign || 'NAMA_KEMPEN_ANDA');
+  const pkg = f.pkg ? ' data-package="' + esc(f.pkg) + '"' : '';
+  return '<div data-jt-form data-form="' + esc(f._id) + '"' + pkg + ' data-campaign="' + camp + '" data-endpoint="' + ep + '"></div>\n' +
+    '<script src="https://' + location.host + '/embed.js"><\/script>';
+}
+function salinTeks(t){
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(() => toast('Kod borang disalin.')).catch(() => toast('Gagal menyalin.', true));
+  else toast('Gagal menyalin.', true);
+}
+function salinKodModal(){ salinTeks($('mf-embed').textContent); }
+function salinKodForm(id){
+  const f = allForms.filter(x => x._id === id)[0]; if (!f) return;
+  salinTeks(buildFormEmbed(f));
+}
+async function simpanBorangEndpoint(){
+  if (!isSuper()){ toast('Hanya Super Admin boleh ubah settings.', true); return; }
+  formCfg.endpoint = $('bg-endpoint').value.trim();
+  try { await API.saveFormConfig(); toast('URL borang disimpan.'); }
+  catch(e){ toast('Ralat: ' + e.message, true); }
+}
 function buildAppsScript(){
-  const assignLines = Object.keys(pkgAssign).map(k => '    "' + k + '": [' + (pkgAssign[k]||[]).map(a => '"' + a + '"').join(', ') + ']').join(',\n');
-  return '// ==== Juara Travel — Lead Capture + Rotator (Apps Script) ====\n' +
-  '// Auto-rotate agent ikut pakej.\n' +
-  'var PROJECT_ID = "' + FB_PROJECT + '";\n' +
-  'var ASSIGN = {\n' + (assignLines || '    // (belum ada assignment)') + '\n};\n' +
-  'function doPost(e){\n' +
-  '  var d = JSON.parse(e.postData.contents);\n' +
-  '  var lead = { name:d.name, phone:d.phone, negeri:d.negeri||"", pakej:d.pakej||"",\n' +
-  '    pax:parseInt(d.pax)||1, tarikh:d.tarikh||"", campaign:d.campaign||"",\n' +
-  '    status:"New", value:0, createdAt:new Date().toISOString(),\n' +
-  '    updatedAt:new Date().toISOString(), date:new Date().toISOString().split("T")[0] };\n' +
-  '  var url = "https://firestore.googleapis.com/v1/projects/" + PROJECT_ID +\n' +
-  '    "/databases/(default)/documents/juara_leads";\n' +
-  '  // ... hantar `lead` melalui UrlFetchApp dengan token servis anda\n' +
-  '}';
+  return [
+'// ==== Juara Travel — Lead Capture + Rotator (Apps Script) ====',
+'// Skrip ini kekal SAMA tidak kira berapa banyak Borang Lead anda cipta —',
+'// tambah / kemaskini borang terus dari CRM > Settings > Borang Lead, tanpa perlu deploy semula.',
+'// 1) Buka script.google.com > Projek baharu > tampal semua kod ini.',
+'// 2) Project Settings > Show "appsscript.json" > tambah scope di bawah:',
+'//    "oauthScopes": ["https://www.googleapis.com/auth/datastore",',
+'//      "https://www.googleapis.com/auth/script.external_request"]',
+'// 3) Deploy > New deployment > Web app > Who has access: Anyone.',
+'// 4) Salin URL deployment tu, tampal dalam CRM > Settings > Borang Lead > URL Apps Script.',
+'var PROJECT_ID = "' + FB_PROJECT + '";',
+'',
+'function doPost(e){',
+'  var d = JSON.parse(e.postData.contents);',
+'  var formId = d.formId || "";',
+'  var picked = formId ? pilihAgentBorang_(formId) : pilihAgentLegasi_(d.pakej || "");',
+'  var lead = { name:d.name||"", phone:d.phone||"", negeri:d.negeri||"", pakej:picked.pakej||d.pakej||"",',
+'    pax:parseInt(d.pax)||1, tarikh:d.tarikh||"", campaign:d.campaign||"", agent:picked.agent, formId:formId,',
+'    status:"New", value:0, createdAt:new Date().toISOString(),',
+'    updatedAt:new Date().toISOString(), date:new Date().toISOString().split("T")[0] };',
+'  tulisLead_(lead);',
+'  return ContentService.createTextOutput(JSON.stringify({ok:true})).setMimeType(ContentService.MimeType.JSON);',
+'}',
+'',
+'// Borang (dinamik) — baca senarai ejen & giliran terus dari juara_forms/{formId}, tiada perlu redeploy.',
+'function pilihAgentBorang_(formId){',
+'  var doc = fsGet_("juara_forms/" + formId);',
+'  if (!doc || !doc.fields) return { agent:"", pakej:"" };',
+'  var av = (doc.fields.agents && doc.fields.agents.arrayValue.values) || [];',
+'  var agents = av.map(function(v){ return v.stringValue; });',
+'  var pakej = doc.fields.pkg ? doc.fields.pkg.stringValue : "";',
+'  if (!agents.length) return { agent:"", pakej:pakej };',
+'  var rr = doc.fields.rr ? parseInt(doc.fields.rr.integerValue || "0", 10) : 0;',
+'  var agent = agents[rr % agents.length];',
+'  fsPatch_("juara_forms/" + formId, { rr:{ integerValue:String(rr + 1) } }, ["rr"]);',
+'  return { agent:agent, pakej:pakej };',
+'}',
+'',
+'// Borang lama (kod embed tanpa data-form) — guna senarai lama di juara_config/assignments.',
+'function pilihAgentLegasi_(pakej){',
+'  var doc = fsGet_("juara_config/assignments");',
+'  var av = (doc && doc.fields && doc.fields[pakej] && doc.fields[pakej].arrayValue.values) || [];',
+'  var list = av.map(function(v){ return v.stringValue; });',
+'  if (!list.length) return { agent:"", pakej:pakej };',
+'  var prop = PropertiesService.getScriptProperties();',
+'  var key = "rr_" + pakej;',
+'  var idx = parseInt(prop.getProperty(key) || "0", 10);',
+'  prop.setProperty(key, String(idx + 1));',
+'  return { agent:list[idx % list.length], pakej:pakej };',
+'}',
+'',
+'function fsGet_(path){',
+'  var token = ScriptApp.getOAuthToken();',
+'  var url = "https://firestore.googleapis.com/v1/projects/" + PROJECT_ID + "/databases/(default)/documents/" + path;',
+'  var res = UrlFetchApp.fetch(url, { method:"get", headers:{ Authorization:"Bearer " + token }, muteHttpExceptions:true });',
+'  if (res.getResponseCode() !== 200) return null;',
+'  return JSON.parse(res.getContentText());',
+'}',
+'',
+'function fsPatch_(path, fields, mask){',
+'  var token = ScriptApp.getOAuthToken();',
+'  var qs = mask.map(function(m){ return "updateMask.fieldPaths=" + m; }).join("&");',
+'  var url = "https://firestore.googleapis.com/v1/projects/" + PROJECT_ID + "/databases/(default)/documents/" + path + "?" + qs;',
+'  UrlFetchApp.fetch(url, { method:"patch", contentType:"application/json",',
+'    headers:{ Authorization:"Bearer " + token }, payload:JSON.stringify({ fields:fields }) });',
+'}',
+'',
+'function tulisLead_(lead){',
+'  var token = ScriptApp.getOAuthToken();',
+'  var url = "https://firestore.googleapis.com/v1/projects/" + PROJECT_ID +',
+'    "/databases/(default)/documents/juara_leads";',
+'  var fields = {',
+'    name:{stringValue:lead.name}, phone:{stringValue:lead.phone}, negeri:{stringValue:lead.negeri},',
+'    pakej:{stringValue:lead.pakej}, tarikh:{stringValue:lead.tarikh}, campaign:{stringValue:lead.campaign},',
+'    agent:{stringValue:lead.agent}, formId:{stringValue:lead.formId}, status:{stringValue:lead.status},',
+'    pax:{integerValue:String(lead.pax)}, value:{integerValue:String(lead.value)},',
+'    createdAt:{stringValue:lead.createdAt}, updatedAt:{stringValue:lead.updatedAt}, date:{stringValue:lead.date}',
+'  };',
+'  UrlFetchApp.fetch(url, { method:"post", contentType:"application/json",',
+'    headers:{ Authorization:"Bearer " + token }, payload:JSON.stringify({fields:fields}) });',
+'}'
+  ].join('\n');
 }
 </script>
 <script>
@@ -2872,11 +3116,13 @@ function subscribe(){
   unsubs.push(f.onSnapshot(f.collection(FB.db, 'juara_campaigns'), s => { allCamps = s.docs.map(d => Object.assign({}, d.data(), { _id:d.id })); render(); }));
   unsubs.push(f.onSnapshot(f.collection(FB.db, 'juara_campaign_history'), s => { allCampHistory = s.docs.map(d => Object.assign({}, d.data(), { _id:d.id })); render(); }));
   unsubs.push(f.onSnapshot(f.collection(FB.db, 'juara_packages'), s => { allPkgs = s.docs.map(d => Object.assign({}, d.data(), { _id:d.id })); render(); }));
+  unsubs.push(f.onSnapshot(f.collection(FB.db, 'juara_forms'), s => { allForms = s.docs.map(d => Object.assign({}, d.data(), { _id:d.id })); render(); }));
   unsubs.push(f.onSnapshot(f.collection(FB.db, 'juara_agents'), s => { allAgents = s.docs.map(d => Object.assign({}, d.data(), { _id:d.id })); rebuildAgentList(); render(); }));
   unsubs.push(f.onSnapshot(f.collection(FB.db, 'juara_users'), s => { allUsers = s.docs.map(d => Object.assign({}, d.data(), { _id:d.id })); allUsers.sort((a,b) => (a.name||'').localeCompare(b.name||'')); if(CU){ const me=allUsers.find(u=>(u.email||'').toLowerCase()===(CU.email||'').toLowerCase()); if(me){ CU.name=me.name||CU.name; CU.role=me.role||CU.role; CU.cawangan=me.cawangan||''; CU.photoURL=me.photoURL||CU.googlePhotoURL||''; } } rebuildAgentList(); syncUser(); render(); }));
   unsubs.push(f.onSnapshot(f.doc(FB.db, 'juara_config', 'targets'), snap => { if (snap.exists()) TARGET = Object.assign({ pax:101, leads:2040, sales:500000, spend:11700 }, snap.data()); render(); }));
   unsubs.push(f.onSnapshot(f.doc(FB.db, 'juara_config', 'state_assignments'), snap => { stateAssign = snap.exists() ? snap.data() : {}; render(); }));
-  unsubs.push(f.onSnapshot(f.doc(FB.db, 'juara_config', 'assignments'), snap => { pkgAssign = snap.exists() ? snap.data() : {}; }));
+  unsubs.push(f.onSnapshot(f.doc(FB.db, 'juara_config', 'assignments'), snap => { pkgAssign = snap.exists() ? snap.data() : {}; render(); }));
+  unsubs.push(f.onSnapshot(f.doc(FB.db, 'juara_config', 'form'), snap => { formCfg = snap.exists() ? snap.data() : {}; render(); }));
 }
 
 /* ══════════════════ API (fs / demo) ══════════════════ */
@@ -2912,6 +3158,19 @@ const API = {
     if (MODE === 'demo'){ allPkgs = allPkgs.filter(x => x._id !== id); demoSave(); render(); return; }
     await FB.fs.deleteDoc(FB.fs.doc(FB.db, 'juara_packages', id));
   },
+  async saveForm(id, data){
+    if (MODE === 'demo'){
+      if (id){ const f = allForms.filter(x => x._id === id)[0]; if (f) Object.assign(f, data); demoSave(); render(); return id; }
+      data._id = 'F' + Date.now(); allForms.push(data); demoSave(); render(); return data._id;
+    }
+    if (id){ await FB.fs.updateDoc(FB.fs.doc(FB.db, 'juara_forms', id), data); return id; }
+    const ref = await FB.fs.addDoc(FB.fs.collection(FB.db, 'juara_forms'), data);
+    return ref.id;
+  },
+  async deleteForm(id){
+    if (MODE === 'demo'){ allForms = allForms.filter(x => x._id !== id); demoSave(); render(); return; }
+    await FB.fs.deleteDoc(FB.fs.doc(FB.db, 'juara_forms', id));
+  },
   async saveCampaign(id, data){
     if (MODE === 'demo'){
       if (id){ const k = allCamps.filter(x => x._id === id)[0]; if (k) Object.assign(k, data); }
@@ -2941,6 +3200,14 @@ const API = {
   async saveStateAssign(){
     if (MODE === 'demo'){ demoSave(); render(); return; }
     await FB.fs.setDoc(FB.fs.doc(FB.db, 'juara_config', 'state_assignments'), stateAssign);
+  },
+  async savePkgAssign(){
+    if (MODE === 'demo'){ demoSave(); render(); return; }
+    await FB.fs.setDoc(FB.fs.doc(FB.db, 'juara_config', 'assignments'), pkgAssign);
+  },
+  async saveFormConfig(){
+    if (MODE === 'demo'){ demoSave(); render(); return; }
+    await FB.fs.setDoc(FB.fs.doc(FB.db, 'juara_config', 'form'), formCfg);
   },
   async uploadPkgImg(id, file){
     if (MODE === 'demo'){
@@ -2972,7 +3239,7 @@ const API = {
 };
 function demoSave(){
   try {
-    localStorage.setItem(DEMO_KEY, JSON.stringify({ allLeads:allLeads, trashedLeads:trashedLeads, allCamps:allCamps, allPkgs:allPkgs, allUsers:allUsers, TARGET:TARGET, stateAssign:stateAssign }));
+    localStorage.setItem(DEMO_KEY, JSON.stringify({ allLeads:allLeads, trashedLeads:trashedLeads, allCamps:allCamps, allPkgs:allPkgs, allUsers:allUsers, allForms:allForms, TARGET:TARGET, stateAssign:stateAssign, pkgAssign:pkgAssign, formCfg:formCfg }));
   } catch(e){}
 }
 
@@ -3041,6 +3308,10 @@ function demoSeed(){
     allLeads.push(l);
   }
   trashedLeads = [{ _id:'LT1', name:'Roslan Karim', phone:'011-559 3322', negeri:'Perlis', pakej:'Pakej RM4990', pax:2, status:'New', agent:'Nadrah', deleted:true, deletedAt:iso(6), deletedBy:'demo@juaratravel.my', deletedReason:'Lead pendua', createdAt:iso(30), date:dstr(30), activityLog:[] }];
+  allForms = [
+    { _id:'F1', name:'Pakej RM4990 — FB Ads', pkg:'Pakej RM4990', campaign:'FB Ads Ogos', agents:['Izzati','Nadrah'], rr:0, active:true, createdAt:iso(40) },
+    { _id:'F2', name:'Eko Klasik — Landing Page', pkg:'Eko Klasik', campaign:'', agents:['Natasya','Naim'], rr:0, active:true, createdAt:iso(20) }
+  ];
   function pkgPriceSeed(n, pkgs){ const p = pkgs.filter(x => x.name === n)[0]; return p ? p.price : 5000; }
 }
 function mulaDemo(){
@@ -3048,7 +3319,7 @@ function mulaDemo(){
   let ok = false;
   try {
     const raw = localStorage.getItem(DEMO_KEY);
-    if (raw){ const d = JSON.parse(raw); if (d && d.allLeads && d.allLeads.length){ allLeads = d.allLeads; trashedLeads = d.trashedLeads || []; allCamps = d.allCamps || []; allPkgs = d.allPkgs || []; allUsers = d.allUsers || []; TARGET = d.TARGET || TARGET; stateAssign = d.stateAssign || {}; ok = true; } }
+    if (raw){ const d = JSON.parse(raw); if (d && d.allLeads && d.allLeads.length){ allLeads = d.allLeads; trashedLeads = d.trashedLeads || []; allCamps = d.allCamps || []; allPkgs = d.allPkgs || []; allUsers = d.allUsers || []; allForms = d.allForms || []; TARGET = d.TARGET || TARGET; stateAssign = d.stateAssign || {}; pkgAssign = d.pkgAssign || {}; formCfg = d.formCfg || {}; ok = true; } }
   } catch(e){}
   if (!ok) demoSeed();
   rebuildAgentList();
@@ -3070,18 +3341,18 @@ function resetDemo(){
 
 /* ══════════════════ Navigasi & rangka ══════════════════ */
 const PAGES = {
-  dashboard:  { r:renderDash,       t:() => salam(), s:() => fmtHari(new Date()) + ' · Gambaran keseluruhan perniagaan' },
-  leads:      { r:renderLeads,      t:() => S.leads.followupMode ? 'Lead Perlu Follow Up' : 'Semua Leads', s:() => S.leads.followupMode ? (staleLeads().length + ' lead Contacted tanpa kemas kini selama 3 hari atau lebih') : (visLeads().length + ' jumlah lead dalam sistem') },
-  pipeline:   { r:renderPipeline,   t:() => 'Sales Pipeline', s:() => 'Lead ikut peringkat jualan · tarik untuk pindah' },
-  team:       { r:renderTeam,       t:() => 'Prestasi Pasukan', s:() => ALL_AGENTS.length + ' agent aktif · ' + CAWANGAN_COUNT + ' cawangan · 5 zon' },
-  aftersales: { r:renderAfterSales, t:() => 'After Sales', s:() => visLeads().filter(l => l.status === 'Closed').length + ' jemaah berdaftar · checklist sebelum berlepas' },
-  kempen:     { r:renderKempen,     t:() => 'Kempen Iklan', s:() => { const c = curMo(); return 'Meta Ads · ' + MY_MONTHS[c.mo] + ' ' + c.yr; } },
-  laporan:    { r:renderLaporan,    t:() => 'Laporan Bulanan', s:() => 'Dikira terus dari data lead · sedia dimuat turun' },
-  agent:      { r:renderAgent,      t:() => 'Agent', s:() => allUsers.filter(u => u.status === 'active').length + ' akaun aktif · ' + allUsers.filter(u => u.status === 'pending').length + ' jemputan belum diterima' },
-  pakej:      { r:renderPakej,      t:() => 'Pakej Umrah', s:() => allPkgs.length + ' pakej · ' + allPkgs.reduce((s,p) => s + leadAktifPakej(p.name), 0) + ' lead aktif' },
-  recycle:    { r:renderRecycle,    t:() => 'Recycle Bin', s:() => trashedLeads.length + ' lead dipadam · boleh dipulihkan' },
-  profil:     { r:renderProfil,     t:() => 'Profil Saya', s:() => 'Maklumat akaun anda' },
-  settings:   { r:renderSettings,   t:() => 'Settings', s:() => 'Sasaran dan penyelenggaraan data' }
+  dashboard:  { r:()=>renderDash(),       t:() => salam(), s:() => fmtHari(new Date()) + ' · Gambaran keseluruhan perniagaan' },
+  leads:      { r:()=>renderLeads(),      t:() => S.leads.followupMode ? 'Lead Perlu Follow Up' : 'Semua Leads', s:() => S.leads.followupMode ? (staleLeads().length + ' lead Contacted tanpa kemas kini selama 3 hari atau lebih') : (visLeads().length + ' jumlah lead dalam sistem') },
+  pipeline:   { r:()=>renderPipeline(),   t:() => 'Sales Pipeline', s:() => 'Lead ikut peringkat jualan · tarik untuk pindah' },
+  team:       { r:()=>renderTeam(),       t:() => 'Prestasi Pasukan', s:() => ALL_AGENTS.length + ' agent aktif · ' + CAWANGAN_COUNT + ' cawangan · 5 zon' },
+  aftersales: { r:()=>renderAfterSales(), t:() => 'After Sales', s:() => visLeads().filter(l => l.status === 'Closed').length + ' jemaah berdaftar · checklist sebelum berlepas' },
+  kempen:     { r:()=>renderKempen(),     t:() => 'Kempen Iklan', s:() => { const c = curMo(); return 'Meta Ads · ' + MY_MONTHS[c.mo] + ' ' + c.yr; } },
+  laporan:    { r:()=>renderLaporan(),    t:() => 'Laporan Bulanan', s:() => 'Dikira terus dari data lead · sedia dimuat turun' },
+  agent:      { r:()=>renderAgent(),      t:() => 'Agent', s:() => allUsers.filter(u => u.status === 'active').length + ' akaun aktif · ' + allUsers.filter(u => u.status === 'pending').length + ' jemputan belum diterima' },
+  pakej:      { r:()=>renderPakej(),      t:() => 'Pakej Umrah', s:() => allPkgs.length + ' pakej · ' + allPkgs.reduce((s,p) => s + leadAktifPakej(p.name), 0) + ' lead aktif' },
+  recycle:    { r:()=>renderRecycle(),    t:() => 'Recycle Bin', s:() => trashedLeads.length + ' lead dipadam · boleh dipulihkan' },
+  profil:     { r:()=>renderProfil(),     t:() => 'Profil Saya', s:() => 'Maklumat akaun anda' },
+  settings:   { r:()=>renderSettings(),   t:() => 'Settings', s:() => 'Sasaran dan penyelenggaraan data' }
 };
 function salam(){
   const h = nowMY().getUTCHours();
@@ -3128,6 +3399,11 @@ function tutupMenu(){
   S.leads.advOpen = false;
   if ($('np')) $('np').classList.remove('open');
   if (S.laporan.menu){ S.laporan.menu = false; if ($('lp-menu')) $('lp-menu').classList.remove('open'); }
+  if (Object.keys(S.agent.ngOpen).length){
+    S.agent.ngOpen = {};
+    const ng = document.querySelectorAll('.ng-dd-menu.open'); for (let i = 0; i < ng.length; i++) ng[i].classList.remove('open');
+    const nb = document.querySelectorAll('.ng-dd-btn.open'); for (let i = 0; i < nb.length; i++) nb[i].classList.remove('open');
+  }
 }
 let toastTimer = null;
 function toast(msg, bad){
@@ -3277,10 +3553,10 @@ function isiBorangLead(l){
   isiSelect($('ml-camp'), canonicalCampaigns().map(k => k.name), l ? l.campaign : '', '<option value="">— Tiada —</option>');
   isiSelect($('ml-status'), STATUSES, l ? l.status : 'New');
   const agentEl = $('ml-agent');
-  const agOpts = (CU && CU.role === 'agent') ? [CU.name] : ALL_AGENTS;
-  agentEl.innerHTML = ((CU && CU.role === 'agent') ? '' : '<option value="__AUTO__">Auto ikut negeri</option>') +
-    agOpts.map(n => `<option value="${esc(n)}"${l && l.agent === n ? ' selected' : ''}>${esc(n)}</option>`).join('');
-  if (!l && CU && CU.role === 'agent') agentEl.value = CU.name;
+  const agOpts = (isAgent()) ? [CU.name] : ALL_AGENTS;
+  agentEl.innerHTML = ((isAgent()) ? '' : '<option value="__AUTO__">Auto ikut negeri</option>') +
+    agOpts.map(n => `<option value="${esc(n)}"${l && l.agent === n ? ' selected' : ''}>${esc(titleCaseName(n))}</option>`).join('');
+  if (!l && isAgent()) agentEl.value = CU.name;
   const c = curMo();
   const dl = $('dl-tarikh'); let dlh = '<option value="Belum pasti">';
   for (let i = 1; i <= 14; i++){ let mo = c.mo + i, yr = c.yr; while (mo > 11){ mo -= 12; yr++; } dlh += '<option value="' + MY_MONTHS[mo] + ' ' + yr + '">'; }
@@ -3301,7 +3577,7 @@ function openAddLead(){
   $('ml-title').textContent = 'Tambah Lead Baru';
   $('ml-id').value = '';
   isiBorangLead(null);
-  if (!(CU && CU.role === 'agent')) $('ml-agent').value = '__AUTO__';
+  if (!(isAgent())) $('ml-agent').value = '__AUTO__';
   autoVal();
   om('m-lead');
 }
@@ -3315,17 +3591,14 @@ function editLead(id){
 }
 async function saveLead(){
   const name = $('ml-name').value.trim();
-  if (name.length < 3){ toast('Sila isi nama penuh pelanggan', true); return; }
   const phone = $('ml-phone').value.trim();
-  if (normalizePhoneMY(phone).length < 10){ toast('Nombor telefon tidak lengkap', true); return; }
   const id = $('ml-id').value;
   const totalPax = Math.max(1, parseInt($('ml-pax').value, 10) || 1);
   const bilikDetail = getBilikDetail();
-  const jumlahDiagih = bilikDetail.reduce((s,b) => s + b.pax, 0);
-  if (jumlahDiagih !== totalPax){
-    toast('Agihan bilik mesti sama dengan jumlah pax. Sekarang ' + jumlahDiagih + ' daripada ' + totalPax + ' pax.', true);
-    return;
-  }
+  let validationError;
+  try { validationError = window._validateLead({ name, phone, pax:totalPax, bilikDetail }); }
+  catch(e){ toast('Ralat: ' + e.message, true); return; }
+  if (validationError){ toast(validationError, true); return; }
   const now = new Date().toISOString();
   const data = {
     name:name, phone:phone, negeri:$('ml-negeri').value, pakej:$('ml-pakej').value,
@@ -3368,7 +3641,7 @@ function showLog(e, id){
   const log = (l.activityLog || []).slice().reverse();
   $('mg-list').innerHTML = log.map(g => `
     <div class="log-row"><div class="log-t">${relTime(g.t)}</div>
-      <div><div class="log-a">${esc(g.act)}</div><div class="log-by">oleh ${esc(g.by || '?')}</div></div></div>`).join('')
+      <div><div class="log-a">${esc(g.act)}</div><div class="log-by">oleh ${esc(titleCaseName(g.by)||'?')}</div></div></div>`).join('')
     || '<div class="empty-s">Tiada log lagi untuk lead ini.</div>';
   om('m-log');
 }
@@ -3503,7 +3776,7 @@ function navFollowUp(){
 }
 function gotoSenyap(){ navFollowUp(); }
 
-/* ══════════════════ Penapis ══════════════════ */
+/* ══════════════════ Filter ══════════════════ */
 function setLeadFilter(f){ S.leads.followupMode=false; S.leads.adv.senyap=false; S.leads.filter=f; S.leads.pageNo=1; render(); }
 function setPage(n){ S.leads.pageNo=Math.max(1,n); render(); }
 function toggleAdv(e){ e.stopPropagation(); const open=S.leads.advOpen; tutupMenu(); S.leads.advOpen=!open; render(); }
@@ -3520,6 +3793,7 @@ function setTeamZon(z){ S.team.zon = (S.team.zon === z ? '' : z); render(); }
 function setAsFilter(f){ S.aftersales.filter = (S.aftersales.filter === f ? 'semua' : f); render(); }
 function setKempenFilter(f){ S.kempen.filter = f; render(); }
 function setAgentFilter(f){ S.agent.filter = f; render(); }
+function setAgentTab(t){ S.agent.tab = t; render(); }
 function setPakejFilter(f){ S.pakej.filter = f; render(); }
 function toggleSortBranch(){ S.agent.sortBranch = !S.agent.sortBranch; render(); toast(S.agent.sortBranch ? 'Disusun ikut cawangan' : 'Susunan asal'); }
 
@@ -3684,51 +3958,6 @@ async function hantarGambar(file, id){
 }
 
 /* ══════════════════ Agent / pengguna ══════════════════ */
-function openAddUser(){
-  if (!isSuper()){ toast('Hanya Super Admin boleh urus agent.', true); return; }
-  $('mu-title').textContent = 'Daftar Agent Baru';
-  $('mu-id').value = ''; $('mu-email').value = ''; $('mu-email').disabled = false;
-  $('mu-name').value = ''; $('mu-phone').value = '';
-  $('mu-cawangan').innerHTML = cawanganOptions('');
-  $('mu-role').value = 'agent';
-  om('m-user');
-}
-function editUser(id){
-  if (!isSuper()) return;
-  const u = allUsers.filter(x => x._id === id)[0]; if (!u) return;
-  $('mu-title').textContent = 'Kemaskini Agent';
-  $('mu-id').value = id; $('mu-email').value = u.email || id; $('mu-email').disabled = true;
-  $('mu-name').value = u.name || ''; $('mu-phone').value = u.phone || '';
-  $('mu-cawangan').innerHTML = cawanganOptions(u.cawangan || '');
-  $('mu-role').value = u.role || 'agent';
-  om('m-user');
-}
-async function saveUser(){
-  if (!isSuper()){ toast('Hanya Super Admin boleh urus agent.', true); return; }
-  const idSedia = $('mu-id').value;
-  const email = ($('mu-email').value || '').trim().toLowerCase();
-  const name = $('mu-name').value.trim();
-  const phone = normalizePhoneMY($('mu-phone').value);
-  const cawangan = $('mu-cawangan').value;
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ toast('E-mel tidak sah.', true); return; }
-  if (!name){ toast('Nama penuh wajib diisi.', true); return; }
-  if (!phone || phone.length < 10){ toast('No. WhatsApp wajib (cth: 60123456789).', true); return; }
-  const clash = allUsers.filter(u => (u.email||'').toLowerCase() !== email && u.status === 'active' && (u.name||'').trim().toLowerCase() === name.toLowerCase())[0];
-  if (clash){ toast('Nama "' + name + '" sudah digunakan agent lain.', true); return; }
-  const lama = idSedia ? allUsers.filter(x => x._id === idSedia)[0] : null;
-  const data = { name:name, phone:phone, cawangan:cawangan, role:$('mu-role').value };
-  if (!lama){ data.status = 'active'; data.createdAt = new Date().toISOString(); }
-  try {
-    await API.saveUser(email, data);
-    if (lama && (lama.name||'').trim() !== name){
-      const dulu = (lama.name||'').trim();
-      const kena = allLeads.filter(l => l.agent === dulu);
-      for (let i = 0; i < kena.length; i++) await API.updateLead(kena[i]._id, { agent:name });
-      if (stateAssign[dulu]){ stateAssign[name] = stateAssign[dulu]; delete stateAssign[dulu]; await API.saveStateAssign(); }
-    }
-    cm('m-user'); toast('Agent disimpan.');
-  } catch(e){ toast('Ralat: ' + e.message, true); }
-}
 async function toggleUserStatus(id){
   if (!isSuper()) return;
   const u = allUsers.filter(x => x._id === id)[0]; if (!u) return;
@@ -3748,7 +3977,13 @@ async function tolakUser(id){
   try { await API.saveUser(u.email || id, { status:'inactive' }); toast('Permintaan ' + (u.name || u.email) + ' ditolak.'); }
   catch(e){ toast('Ralat: ' + e.message, true); }
 }
-function ngOpen(n){ S.agent.ngOpen[n] = !S.agent.ngOpen[n]; render(); }
+function ngOpen(e, n){
+  e.stopPropagation();
+  const wasOpen = !!S.agent.ngOpen[n];
+  S.agent.ngOpen = {};
+  if (!wasOpen) S.agent.ngOpen[n] = true;
+  render();
+}
 async function ngToggle(n, negeri){
   if (!isSuper()){ toast('Hanya Super Admin.', true); return; }
   let st = agentStates(n).slice();
@@ -4028,87 +4263,6 @@ else init();
   .team-summary{grid-template-columns:1fr}
 }
 </style>
-<script>
-(function(){
-  function actualRM(n){ return fmtRM(Number(n)||0); }
-  function actualNum(n){ return nf(Number(n)||0); }
-  function statusTone(pc){
-    if(pc>=100) return ['Juara bulan ini','gold'];
-    if(pc>=75) return ['Sedang memburu podium','silver'];
-    if(pc>=40) return ['Masih dalam permainan','bronze'];
-    return ['Perlu pecut lagi','bronze'];
-  }
-  window.renderDash = function(){
-    const r=dashRange(), m=aggDashRange(r), pr=previousDashRange(r), prev=aggDashRange(pr), target=dashTarget(r);
-    const gLead=prev.leads?Math.round((m.leads-prev.leads)/prev.leads*100):0;
-    const gClose=prev.closed?Math.round((m.closed-prev.closed)/prev.closed*100):0;
-    const growth=v=>v>=0
-      ? `<div class="kpi-up">${I.caret}${v}%</div>`
-      : `<div class="kpi-up kpi-dn"><span style="display:flex;transform:rotate(180deg)">${I.caret}</span>${Math.abs(v)}%</div>`;
-    const dashFilter=`<div class="dash-filter-clean">
-      <div class="dash-filter-row">
-        <div class="dash-filter-title">Track Performance</div>
-        <select class="dash-select" onchange="setDashPreset(this.value)">
-          ${[['today','Hari Ini'],['yesterday','Semalam'],['last3','3 Hari Lepas'],['last7','7 Hari Lepas'],['last30','30 Hari'],['month','Bulan Ini'],['prevmonth','Bulan Lepas'],['custom','Pilih Tarikh']].map(x=>`<option value="${x[0]}"${r.preset===x[0]?' selected':''}>${x[1]}</option>`).join('')}
-        </select>
-        <div class="dash-range-pill">${esc(r.label)}</div>
-      </div>
-      ${r.preset==='custom'?`<div class="dash-date-clean"><input type="date" value="${esc(S.dashboard.start)}" onchange="setDashCustom('start',this.value)"><span class="sep">hingga</span><input type="date" value="${esc(S.dashboard.end)}" onchange="setDashCustom('end',this.value)"></div>`:''}
-      <div class="dash-note-line">Semua KPI, trend, status, jualan agent dan zon akan berubah ikut tempoh yang dipilih.</div>
-      ${!m.spendInfo.available?`<div class="dash-warning">Kos iklan, CPL dan ROAS hanya dipaparkan bila sistem ada <b>rekod spend sebenar</b> untuk tempoh tersebut. Jika tiada log spend sebenar untuk tarikh tersebut, sistem akan paparkan “—”.</div>`:''}
-    </div>`;
-    const spendSub=m.spendInfo.available?`${esc(m.spendInfo.source)} · ${actualRM(m.spend)}`:esc(m.spendInfo.source);
-    const kpis=`<div class="kpis">
-      <div class="card pad"><div class="kpi-hd"><div class="kpi-ic" style="background:#e8f0ff">${I.users(C.blue)}</div><div class="kpi-lb">Jumlah Leads</div></div><div class="kpi-row"><div class="kpi-big">${actualNum(m.leads)}</div>${growth(gLead)}</div><div class="kpi-sub">Lead masuk · ${esc(r.label)}</div></div>
-      <div class="card pad"><div class="kpi-hd"><div class="kpi-ic" style="background:#e7f6ec">${I.check(C.green)}</div><div class="kpi-lb">Berjaya Close</div></div><div class="kpi-row"><div class="kpi-big">${actualNum(m.closed)}</div>${growth(gClose)}</div><div class="kpi-sub">${actualNum(m.closed)} lead berjaya close dalam tempoh</div></div>
-      <div class="card pad"><div class="kpi-hd"><div class="kpi-ic" style="background:#f0e9ff">${I.wallet(C.purple)}</div><div class="kpi-lb">Jumlah Jualan</div></div><div class="kpi-row"><div class="kpi-big">${actualRM(m.sales)}</div></div><div class="kpi-sub">Purata ${fmtRM(m.closed?m.sales/m.closed:0)} / close</div></div>
-      <div class="card pad"><div class="kpi-hd"><div class="kpi-ic" style="background:#fdf0e0">${I.arrowUR(C.amber)}</div><div class="kpi-lb">Kos Iklan, CPL &amp; ROAS</div></div><div class="kpi-row" style="gap:18px"><div><div class="kpi-mid">${m.spendInfo.available?actualRM(m.spend):'—'}</div><div class="kpi-mlb">Spend</div></div><div class="kpi-div"></div><div><div class="kpi-mid">${m.cpl==null?'—':'RM '+actualNum(m.cpl)}</div><div class="kpi-mlb">CPL</div></div><div class="kpi-div"></div><div><div class="kpi-mid" style="color:#16a34a">${m.roas==null?'—':m.roas+'×'}</div><div class="kpi-mlb">ROAS</div></div></div><div class="kpi-sub">${spendSub}</div></div>
-    </div>`;
-    const targets=[
-      {lb:'Pax',val:m.pax,sas:target.pax,warna:C.blue,vs:`${actualNum(m.pax)} / ${actualNum(target.pax)}`,teks:m.pax>=target.pax?'Sasaran bulanan tercapai 🎉':`${actualNum(Math.max(0,target.pax-m.pax))} pax lagi ke sasaran bulanan`},
-      {lb:'Leads',val:m.leads,sas:target.leads,warna:C.purple,vs:`${actualNum(m.leads)} / ${actualNum(target.leads)}`,teks:`Data sebenar ${actualNum(m.leads)} lead dalam tempoh dipilih`},
-      {lb:'Jualan',val:m.sales,sas:target.sales,warna:C.green,vs:`${actualRM(m.sales)} / ${actualRM(target.sales)}`,teks:m.sales>=target.sales?'Sasaran bulanan tercapai 🎉':`${actualRM(Math.max(0,target.sales-m.sales))} lagi ke sasaran bulanan`},
-      {lb:'Belanja Iklan',val:m.spend,sas:target.spend,warna:C.amber,vs:`${m.spendInfo.available?actualRM(m.spend):'—'} / ${actualRM(target.spend)}`,teks:!m.spendInfo.available?'Spend sebenar belum tersedia untuk tempoh ini':(m.spend<=target.spend?'Masih dalam bajet bulanan':'Melebihi bajet bulanan')}
-    ];
-    const tgHTML=`<div class="target-stack">${targets.map(t=>`<div class="target-item"><div class="target-head"><span class="target-label">${t.lb}</span><span class="target-value">${t.vs}</span></div><div class="tg-bar"><div style="width:${pct(t.val,t.sas)}%;background:${t.warna}"></div></div><div class="target-desc">${t.teks}</div></div>`).join('')}</div>`;
-
-    const tr=dashTrendBuckets(r); const TP=tr.points.map(p=>({label:p.label,leads:leadsDashRange(p).length,closed:salesDashRange(p).length}));
-    const maxL=Math.max.apply(null,TP.map(x=>Math.max(x.leads,x.closed)).concat([4])); const W=640,H=250,PADL=34,PADB=28,PT=14,den=Math.max(1,TP.length-1);
-    const px=i=>PADL+i*((W-PADL-8)/den), py=v=>PT+(H-PADB-PT)*(1-v/maxL), lineOf=k=>TP.map((x,i)=>(i?'L':'M')+px(i).toFixed(1)+' '+py(x[k]).toFixed(1)).join(' '), areaOf=k=>lineOf(k)+' L'+px(TP.length-1).toFixed(1)+' '+(H-PADB)+' L'+px(0).toFixed(1)+' '+(H-PADB)+' Z';
-    const every=Math.max(1,Math.ceil(TP.length/8)); const lbls=TP.map((x,i)=>(i%every===0||i===TP.length-1)?`<text x="${px(i)}" y="${H-8}" font-size="11.5" fill="#8a95ab" text-anchor="middle">${esc(x.label)}</text>`:'').join('');
-    const trend=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block"><defs><linearGradient id="gL3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2563eb" stop-opacity=".16"/><stop offset="100%" stop-color="#2563eb" stop-opacity="0"/></linearGradient></defs>${[0,.5,1].map(f=>`<line x1="${PADL}" y1="${py(maxL*f)}" x2="${W-8}" y2="${py(maxL*f)}" stroke="#eef1f8" stroke-width="1.5"/><text x="${PADL-8}" y="${py(maxL*f)+4}" font-size="11.5" fill="#8a95ab" text-anchor="end">${Math.round(maxL*f)}</text>`).join('')}<path d="${areaOf('leads')}" fill="url(#gL3)"/><path d="${lineOf('leads')}" fill="none" stroke="#2563eb" stroke-width="2.6" stroke-linejoin="round"/><path d="${lineOf('closed')}" fill="none" stroke="#16a34a" stroke-width="2.6" stroke-linejoin="round"/><circle cx="${px(TP.length-1)}" cy="${py(TP[TP.length-1].leads)}" r="5" fill="#fff" stroke="#2563eb" stroke-width="2.6"/>${lbls}</svg>`;
-    const fl=leadsDashRange(r),stC={}; STATUSES.forEach(s=>stC[s]=fl.filter(l=>l.status===s).length); const totSt=fl.length||1; let acc=0;
-    const seg=STATUSES.filter(s=>stC[s]>0).map(s=>{const a=acc/totSt*360,b=(acc+stC[s])/totSt*360;acc+=stC[s];return PILL[s].dot+' '+a.toFixed(1)+'deg '+b.toFixed(1)+'deg';}).join(', ');
-    const donut=`<div style="display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin-top:18px"><div style="width:150px;height:150px;border-radius:50%;background:${fl.length?'conic-gradient('+seg+')':'#eef1f8'};display:flex;align-items:center;justify-content:center;flex:none"><div style="width:96px;height:96px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center"><div style="font-size:26px;font-weight:800;letter-spacing:-.8px">${actualNum(fl.length)}</div><div style="font-size:13px;color:#79869e">lead</div></div></div><div style="flex:1;min-width:170px">${STATUSES.map(s=>`<div style="display:flex;align-items:center;gap:10px;padding:5px 0"><span style="width:11px;height:11px;border-radius:4px;background:${PILL[s].dot};flex:none"></span><span style="flex:1;font-size:15.5px;font-weight:600;color:#3c4a66">${s}</span><span style="font-size:15.5px;font-weight:800">${actualNum(stC[s])}</span></div>`).join('')}</div></div>`;
-    const lb=ALL_AGENTS.map(n=>{const st=agentDashStat(n,r);return {n:n,sales:st.sales,closed:st.closed};}).sort((a,b)=>b.sales-a.sales).slice(0,5);
-    const lbHTML=lb.map((x,i)=>`<div class="lb-row${i===0?' top':''}"><div class="lb-rank">${i+1}</div>${agentAvatar(x.n,avOf(x.n),38)}<div style="flex:1;min-width:0"><div class="lb-name">${esc(x.n)}</div><div class="lb-sub">${esc((userByName(x.n)||{}).cawangan||'—')}</div></div><div style="text-align:right"><div class="lb-val actual">${actualRM(x.sales)}</div><div class="lb-cl actual">${actualNum(x.closed)} close</div></div></div>`).join('')||'<div class="empty-s" style="padding:14px 0">Tiada jualan dalam tempoh ini.</div>';
-    const zon={}; ZON_NEGERI.forEach(z=>zon[z[0]]=0); salesDashRange(r).forEach(l=>{const z=NEG2ZON[l.negeri]||'Lain';zon[z]=(zon[z]||0)+leadVal(l);});
-    const zoneEntries=ZON_NEGERI.map(z=>z[0]).filter(z=>z!=='Lain'||zon[z]>0).map(z=>({name:z,value:zon[z]||0})).sort((a,b)=>b.value-a.value); const maxZ=Math.max.apply(null,zoneEntries.map(x=>x.value).concat([1])); const totalZone=zoneEntries.reduce((s,x)=>s+x.value,0);
-    const znHTML=`<div class="zone2-head"><div><div class="ct">Jualan Ikut Zon</div><div class="cs">${esc(r.label)} · berdasarkan lead berstatus Close</div></div><div class="zone2-count">${zoneEntries.length} zon</div></div><div class="zone2-total">${actualRM(totalZone)}</div><div class="zone2-list">${zoneEntries.map(z=>{ const prc=totalZone?Math.round(z.value/totalZone*100):0; return `<div class="zone2-item"><div class="zone2-row"><span class="zone2-lb">${z.name}</span><span class="zone2-val">${actualRM(z.value)}</span></div><div class="zone2-meta"><span>${prc}% daripada jualan</span><span>${actualNum(z.value)}</span></div><div class="zone2-bar"><div style="width:${Math.round(z.value/maxZ*100)}%"></div></div></div>`; }).join('')}</div>`;
-    const acts=[]; allLeads.forEach(l=>(l.activityLog||[]).forEach(g=>{const d=parseCRMDate(g.t);if(dateInDashRange(d,r))acts.push({t:g.t,act:g.act,by:g.by,name:l.name});})); acts.sort((a,b)=>new Date(b.t)-new Date(a.t));
-    const tagOf=a=>/dicipta|baru/i.test(a)?['NEW','#e8f0ff',C.blue]:(/Closed/i.test(a)?['RM','#e7f6ec',C.green]:(/Recycle|padam/i.test(a)?['DEL','#fdeaea',C.red]:(/WhatsApp|WA/i.test(a)?['WA','#e7f6ec',C.green]:['EDIT','#fdf0e0',C.amber])));
-    const acHTML=acts.slice(0,5).map(a=>{const t=tagOf(a.act);return `<div class="ac-row"><div class="ac-tag" style="background:${t[1]};color:${t[2]}">${t[0]}</div><div style="flex:1;min-width:0"><div class="ac-txt">${esc(a.by||'?')} — ${esc(a.act)} (${esc((a.name||'').toUpperCase())})</div><div class="ac-time">${relTime(a.t)}</div></div></div>`;}).join('')||'<div class="empty-s" style="padding:14px 0">Tiada aktiviti dalam tempoh ini.</div>';
-    $('pg-dashboard').innerHTML=`<div class="wrap">${dashFilter}${kpis}<div class="card pad dashboard-section-space"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap"><div><div class="ct">Prestasi Sebenar vs Sasaran Bulanan</div><div class="cs">Data tempoh dipilih dibandingkan dengan sasaran bulanan tetap</div></div><div style="font-size:13px;color:#8a95ab;text-align:right">${esc(r.label)}</div></div>${tgHTML}</div><div class="grid2 dashboard-section-space"><div class="card pad"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><div><div class="ct">Trend Lead &amp; Close</div><div class="cs">${tr.mode} · ${esc(r.label)}</div></div><div style="display:flex;gap:16px;font-size:14.5px;font-weight:600;color:#3c4a66"><span style="display:flex;align-items:center;gap:7px"><span style="width:11px;height:11px;border-radius:4px;background:#2563eb"></span>Leads</span><span style="display:flex;align-items:center;gap:7px"><span style="width:11px;height:11px;border-radius:4px;background:#16a34a"></span>Close</span></div></div><div style="margin-top:16px">${trend}</div></div><div class="card pad"><div class="ct">Status Lead</div><div class="cs">Pecahan ${actualNum(fl.length)} lead · ${esc(r.label)}</div>${donut}</div></div><div class="grid3 dashboard-section-space"><div class="card pad"><div style="display:flex;align-items:center;gap:10px">${I.trophy}<div class="ct">Papan Pendahulu</div></div><div class="cs" style="margin-top:4px">${esc(r.label)}</div><div style="margin-top:14px">${lbHTML}</div></div><div class="card pad">${znHTML}</div><div class="card pad"><div class="ct">Aktiviti Terkini</div><div class="cs">${esc(r.label)}</div><div style="margin-top:14px">${acHTML}</div></div></div></div>`;
-  };
-
-  window.renderTeam = function(){
-    const c=curMo(); const zons=['Zon Tengah','Zon Utara','Zon Selatan','Zon Timur','Zon Borneo']; const zonF=S.team.zon;
-    let names=ALL_AGENTS.filter(n=>{ const u=userByName(n); return (!zonF || (u && zonCawangan(u.cawangan||'')===zonF)) && (!S.q || n.toLowerCase().indexOf(S.q.toLowerCase())>=0); });
-    const perTgt = TARGET.sales / Math.max(1, ALL_AGENTS.length);
-    const ranked=names.map(n=>{ const st=agenStatBulan(n,c.mo,c.yr); const u=userByName(n)||{}; const rate=st.leads?Math.round(st.closed/st.leads*100):0; const pc=pct(st.sales, perTgt); return {name:n,u,st,rate,pc}; }).sort((a,b)=> b.st.sales-a.st.sales || b.st.closed-a.st.closed || b.st.leads-a.st.leads || a.name.localeCompare(b.name));
-    const top3=ranked.slice(0,3); const rest=ranked.slice(3);
-    const chips=[''].concat(zons).map(z=>`<div class="as-chip${zonF===z?' on':''}" onclick="setTeamZon('${z}')"><span class="sq" style="background:${z ? C.blue : '#9aa5ba'}"></span>${z || 'Semua zon'}</div>`).join('');
-    const totals=ranked.reduce((acc,x)=>{acc.leads+=x.st.leads; acc.closed+=x.st.closed; acc.sales+=x.st.sales; acc.pax+=x.st.pax; return acc;},{leads:0,closed:0,sales:0,pax:0});
-    const avgClose=ranked.length ? Math.round(ranked.reduce((s,x)=>s+x.rate,0)/ranked.length) : 0;
-    const summary=`<div class="team-summary"><div class="sum-box"><div class="sum-l">Jumlah Jualan Pasukan</div><div class="sum-v">${actualRM(totals.sales)}</div></div><div class="sum-box"><div class="sum-l">Jumlah Lead</div><div class="sum-v">${actualNum(totals.leads)}</div></div><div class="sum-box"><div class="sum-l">Jumlah Close</div><div class="sum-v">${actualNum(totals.closed)}</div></div><div class="sum-box"><div class="sum-l">Purata Kadar Close</div><div class="sum-v">${avgClose}%</div></div></div>`;
-    const podiumOrder=[1,0,2].filter(i=>top3[i]);
-    const podium=podiumOrder.map(idx=>{ const x=top3[idx]; const realRank=ranked.findIndex(r=>r.name===x.name)+1; const tone=statusTone(x.pc); const cls=realRank===1?'first':(realRank===2?'second':'third'); const badgeCls=realRank===1?'gold':(realRank===2?'silver':'bronze'); return `<div class="podium-card ${cls}">${realRank===1?'<div class="podium-crown">👑</div>':''}<div class="podium-rank">${realRank}</div><div class="podium-top">${agentAvatar(x.name,avOf(x.name),60)}<div style="min-width:0;flex:1"><div class="podium-name">${esc(x.name)}</div><div class="podium-sub">${esc(x.u.cawangan||'—')}</div></div></div><div class="podium-badge ${badgeCls}">${realRank===1?'#1':realRank===2?'#2':'#3'} · ${tone[0]}</div><div class="podium-sales">${actualRM(x.st.sales)}</div><div class="podium-grid"><div class="podium-box"><div class="v">${actualNum(x.st.leads)}</div><div class="l">Leads</div></div><div class="podium-box"><div class="v">${actualNum(x.st.closed)}</div><div class="l">Close</div></div><div class="podium-box"><div class="v">${actualNum(x.st.pax)}</div><div class="l">Pax</div></div><div class="podium-box"><div class="v">${x.rate}%</div><div class="l">Kadar</div></div></div><div class="podium-progress"><div class="row"><span>Jualan vs sasaran</span><span>${actualRM(x.st.sales)} / ${actualRM(Math.round(perTgt))}</span></div><div class="bar ${x.pc>=75?'green':''}"><div style="width:${Math.min(100,x.pc)}%"></div></div></div></div>`; }).join('');
-    const cards=ranked.map((x,i)=>{ const tone=statusTone(x.pc); return `<div class="rank-card"><div class="r-num">#${i+1}</div><div class="r-top">${agentAvatar(x.name,avOf(x.name),54)}<div style="min-width:0;flex:1"><div class="r-name">${esc(x.name)}</div><div class="r-sub">${esc(x.u.cawangan||'—')}</div><div class="r-tag">${tone[0]}</div></div></div><div class="r-stats"><div class="r-stat"><div class="v">${actualNum(x.st.leads)}</div><div class="l">Leads</div></div><div class="r-stat"><div class="v" style="color:${C.green}">${actualNum(x.st.closed)}</div><div class="l">Close</div></div><div class="r-stat"><div class="v">${actualNum(x.st.pax)}</div><div class="l">Pax</div></div><div class="r-stat"><div class="v">${x.rate}%</div><div class="l">Kadar</div></div></div><div class="r-money"><div><div class="lb">Jualan semasa</div><div class="val">${actualRM(x.st.sales)}</div></div><div style="text-align:right"><div class="lb">Sasaran agent</div><div class="lb" style="font-size:14px;color:#0f172a">${actualRM(Math.round(perTgt))}</div></div></div><div class="r-progress"><div class="row"><span>Progress ke sasaran</span><span>${x.pc}%</span></div><div class="bar"><div style="width:${Math.min(100,x.pc)}%"></div></div></div></div>`; }).join('');
-    $('pg-team').innerHTML=`<div class="wrap18 team-v12-wrap"><div class="card"><div class="as-fhd" style="border-bottom:none"><div class="team-topbar" style="width:100%"><div><div class="team-head-title">Prestasi Agent — ${MON[c.mo]} ${c.yr}</div><div class="team-head-sub">Liga jualan semasa · susunan mengikut jumlah jualan sebenar untuk hidupkan persaingan pasukan</div></div><div>${chips}</div></div></div></div>${summary}${top3.length?`<div class="team-podium">${podium}</div>`:''}${ranked.length?`<div class="team-rank-grid">${cards}</div>`:'<div class="card empty"><div class="empty-t">Tiada agent ditemui</div><div class="empty-s">Cuba tukar penapis zon anda</div></div>'}</div>`;
-  };
-})();
-</script>
-
 
 <style>
 /* ===== v13 editable agent profile ===== */
@@ -4191,28 +4345,22 @@ else init();
     const cawangan=$('mu-cawangan').value;
     const role=$('mu-role').value;
     const status=$('mu-status').value;
-    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ toast('E-mel tidak sah.',true); return; }
-    if(!name){ toast('Nama penuh wajib diisi.',true); return; }
-    if(!phone || phone.length<10){ toast('No. WhatsApp wajib diisi dengan format yang sah.',true); return; }
-    const lama=idSedia?allUsers.find(x=>x._id===idSedia):null;
-    const emailChanged=!!lama && email!==idSedia;
-    const emailClash=allUsers.find(u=>u._id!==idSedia && String(u.email||u._id||'').toLowerCase()===email);
-    if(emailClash){ toast('E-mel ini sudah digunakan oleh akaun lain.',true); return; }
-    const nameClash=allUsers.find(u=>u._id!==idSedia && u.status==='active' && String(u.name||'').trim().toLowerCase()===name.toLowerCase());
-    if(nameClash){ toast('Nama "'+name+'" sudah digunakan agent lain.',true); return; }
-    if(emailChanged && idSedia===String(BOOTSTRAP_ADMIN_EMAIL).toLowerCase()){ toast('E-mel Super Admin utama tidak boleh ditukar melalui CRM.',true); return; }
-    if(emailChanged && CU && idSedia===String(CU.email||'').toLowerCase()){ toast('E-mel akaun yang sedang digunakan tidak boleh ditukar. Log masuk menggunakan Super Admin lain terlebih dahulu.',true); return; }
+    let v;
+    try { v=window._validateAgent({ idSedia, email, name, phone, allUsers, currentUserEmail:(CU&&CU.email)||'', bootstrapAdminEmail:BOOTSTRAP_ADMIN_EMAIL }); }
+    catch(e){ toast('Ralat: ' + e.message, true); return; }
+    if(v.error){ toast(v.error,true); return; }
+    const { lama, emailChanged } = v;
     if(emailChanged && !confirm('Tukar e-mel akses daripada '+idSedia+' kepada '+email+'?\n\nAgent perlu log masuk menggunakan akaun Google baharu.')) return;
     const data={name:name,phone:phone,cawangan:cawangan,role:role,status:status,updatedAt:new Date().toISOString()};
     if(!lama) data.createdAt=new Date().toISOString();
+    const dulu=lama?String(lama.name||'').trim():null;
     try{
       if(emailChanged) await API.migrateUserEmail(idSedia,email,data);
       else await API.saveUser(email,data);
-      if(lama && String(lama.name||'').trim()!==name){
-        const dulu=String(lama.name||'').trim();
-        const kena=allLeads.filter(l=>l.agent===dulu);
-        for(let i=0;i<kena.length;i++) await API.updateLead(kena[i]._id,{agent:name});
-        if(stateAssign[dulu]){ stateAssign[name]=stateAssign[dulu]; delete stateAssign[dulu]; await API.saveStateAssign(); }
+      if(dulu && dulu!==name){
+        const { leadIdsToUpdate, stateAssignValue } = window._renameAgentCascade(dulu, name, { allLeads, stateAssign });
+        for(let i=0;i<leadIdsToUpdate.length;i++) await API.updateLead(leadIdsToUpdate[i],{agent:name});
+        if(stateAssignValue!==undefined){ stateAssign[name]=stateAssignValue; delete stateAssign[dulu]; await API.saveStateAssign(); }
       }
       cm('m-user');
       toast(emailChanged?'E-mel dan maklumat agent berjaya dikemaskini.':'Maklumat agent berjaya dikemaskini.');
@@ -4225,53 +4373,36 @@ else init();
 
 
 <style>
-/* ===== v14 team enhancement fix ===== */
+/* ===== v15 team cleanup: one ranked list, no podium/list duplication ===== */
 .team-hero{background:linear-gradient(135deg,#eff5ff 0%,#ffffff 55%,#f7fbff 100%);border:1px solid #dfe9ff;border-radius:24px;padding:22px 22px 18px;box-shadow:0 10px 32px rgba(37,99,235,.06)}
-.team-hero-top{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;flex-wrap:wrap}
 .team-hero-title{font-size:24px;font-weight:900;color:#0f172a;letter-spacing:-.02em}
 .team-hero-sub{font-size:14px;color:#64748b;margin-top:4px}
-.team-pills{display:flex;flex-wrap:wrap;gap:10px}
-.hero-pill{padding:9px 12px;border-radius:999px;background:#fff;border:1px solid #e6ecfb;font-size:13px;font-weight:800;color:#334155}
+.team-pills{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 .team-summary-v14{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:16px}
 .team-summary-v14 .box{background:#fff;border:1px solid #e7ecf5;border-radius:18px;padding:16px 18px}
 .team-summary-v14 .lb{font-size:13px;color:#64748b;font-weight:700}
 .team-summary-v14 .val{font-size:24px;font-weight:900;color:#0f172a;letter-spacing:-.02em;margin-top:6px}
 .team-stage{display:grid;gap:18px;margin-top:18px}
-.team-podium-v14{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:18px;align-items:end}
-.podium-v14{position:relative;border-radius:24px;padding:20px;background:#fff;border:1px solid #e8edf6;box-shadow:0 10px 26px rgba(15,23,42,.05)}
-.podium-v14.first{background:linear-gradient(180deg,#fff9e8 0%,#ffffff 100%);border-color:#fbd77b;transform:translateY(-10px)}
-.podium-v14.second{background:linear-gradient(180deg,#f8fbff 0%,#ffffff 100%)}
-.podium-v14.third{background:linear-gradient(180deg,#fff5eb 0%,#ffffff 100%);border-color:#fed7aa}
-.podium-v14 .rank{position:absolute;top:16px;right:16px;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;color:#fff}
-.podium-v14.first .rank{background:#f59e0b}.podium-v14.second .rank{background:#94a3b8}.podium-v14.third .rank{background:#b45309}
-.podium-v14 .crown{position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-size:30px}
-.podium-v14 .head{display:flex;gap:12px;align-items:center;padding-right:46px}
-.podium-v14 .name{font-size:18px;font-weight:900;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.podium-v14 .sub{font-size:13.5px;color:#64748b;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.podium-v14 .money{font-size:30px;font-weight:900;color:#0f172a;letter-spacing:-.03em;margin-top:16px}
-.podium-v14 .tag{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:7px 11px;border-radius:999px;font-size:12px;font-weight:800;background:#eef4ff;color:#1d4ed8}
-.podium-v14.first .tag{background:#fff2c7;color:#a16207}.podium-v14.second .tag{background:#eef2f7;color:#475569}.podium-v14.third .tag{background:#ffedd5;color:#9a3412}
-.podium-v14 .mini{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:15px}
-.podium-v14 .mini .m{background:#fff;border:1px solid #eef2f8;border-radius:14px;padding:10px 8px;text-align:center}
-.podium-v14 .mini .m .v{font-size:18px;font-weight:900;color:#0f172a}.podium-v14 .mini .m .l{font-size:12px;color:#64748b;margin-top:2px}
-.podium-v14 .prog{margin-top:15px}.podium-v14 .prog .row{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:#475569;font-weight:700;margin-bottom:6px}
-.podium-v14 .prog .bar{height:10px;border-radius:999px;background:#e8edf5;overflow:hidden}.podium-v14 .prog .bar>div{height:100%;border-radius:999px;background:linear-gradient(90deg,#2563eb,#60a5fa)}
 .team-grid-v14{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
 .agent-card-v14{position:relative;background:#fff;border:1px solid #e7ecf5;border-radius:22px;padding:18px;box-shadow:0 8px 22px rgba(15,23,42,.04)}
+.agent-card-v14.rank-1{border-color:#fbd77b}
 .agent-card-v14 .num{position:absolute;top:14px;right:14px;min-width:46px;height:40px;padding:0 10px;border-radius:999px;background:#eff4ff;color:#1d4ed8;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900}
+.agent-card-v14.rank-1 .num{background:#f59e0b;color:#fff}
+.agent-card-v14.rank-2 .num{background:#94a3b8;color:#fff}
+.agent-card-v14.rank-3 .num{background:#b45309;color:#fff}
 .agent-card-v14 .top{display:flex;align-items:flex-start;gap:12px;padding-right:54px}
-.agent-card-v14 .name{font-size:17px;font-weight:900;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.agent-card-v14 .name{font-size:17px;font-weight:900;color:#0f172a;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .agent-card-v14 .sub{font-size:13.5px;color:#64748b;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .agent-card-v14 .tag{display:inline-flex;padding:6px 10px;border-radius:999px;background:#f8fafc;border:1px solid #e7ecf5;font-size:12px;font-weight:800;color:#475569;margin-top:10px}
 .agent-card-v14 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
 .agent-card-v14 .stat{background:#f8fafc;border-radius:14px;padding:10px 8px;text-align:center}
 .agent-card-v14 .stat .v{font-size:18px;font-weight:900;color:#0f172a}.agent-card-v14 .stat .l{font-size:12px;color:#64748b;margin-top:2px}
-.agent-card-v14 .bottom{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap;margin-top:14px}
-.agent-card-v14 .bottom .lb{font-size:13px;color:#64748b;font-weight:700}.agent-card-v14 .bottom .val{font-size:23px;font-weight:900;color:#0f172a}
+.agent-card-v14 .bottom{margin-top:14px}
+.agent-card-v14 .bottom .lb{font-size:13px;color:#64748b;font-weight:700}.agent-card-v14 .bottom .val{font-size:23px;font-weight:900;color:#0f172a;margin-top:2px}
 .agent-card-v14 .progress{margin-top:10px}.agent-card-v14 .progress .row{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:#64748b;font-weight:700;margin-bottom:6px}
 .agent-card-v14 .progress .bar{height:10px;border-radius:999px;background:#edf2f7;overflow:hidden}.agent-card-v14 .progress .bar>div{height:100%;border-radius:999px;background:linear-gradient(90deg,#2563eb,#60a5fa)}
-@media (max-width:1100px){.team-summary-v14{grid-template-columns:repeat(2,minmax(0,1fr))}.team-podium-v14{grid-template-columns:1fr}.podium-v14.first{transform:none}}
-@media (max-width:720px){.team-summary-v14{grid-template-columns:1fr}.podium-v14 .mini,.agent-card-v14 .stats{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:1100px){.team-summary-v14{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:720px){.team-summary-v14{grid-template-columns:1fr}.agent-card-v14 .stats{grid-template-columns:repeat(2,1fr)}}
 </style>
 <script>
 (function(){
@@ -4304,32 +4435,13 @@ else init();
     const chips = [''].concat(zons).map(z => `<div class="as-chip${zonF === z ? ' on' : ''}" onclick="setTeamZon('${z}')"><span class="sq" style="background:${z ? C.blue : '#9aa5ba'}"></span>${z || 'Semua zon'}</div>`).join('');
     const totals = ranked.reduce((acc,x)=>{ acc.leads+=x.st.leads; acc.closed+=x.st.closed; acc.sales+=x.st.sales; acc.pax+=x.st.pax; return acc; }, {leads:0,closed:0,sales:0,pax:0});
     const avgClose = ranked.length ? Math.round(ranked.reduce((s,x)=>s+x.rate,0)/ranked.length) : 0;
-    const top3 = ranked.slice(0,3);
-    const order = [1,0,2].filter(i => top3[i]);
-    const podium = order.map(i => {
-      const x = top3[i];
-      const realRank = ranked.findIndex(r => r.name === x.name) + 1;
-      const cls = realRank===1 ? 'first' : (realRank===2 ? 'second' : 'third');
-      return `<div class="podium-v14 ${cls}">${realRank===1?'<div class="crown">👑</div>':''}
-        <div class="rank">${realRank}</div>
-        <div class="head">${agentAvatar(x.name, avOf(x.name), 62)}
-          <div style="min-width:0;flex:1"><div class="name">${esc(x.name)}</div><div class="sub">${esc(x.u.cawangan || '—')}</div></div>
-        </div>
-        <div class="tag">#${realRank} · ${teamTone(x.pc)}</div>
-        <div class="money">${actualRM2(x.st.sales)}</div>
-        <div class="mini">
-          <div class="m"><div class="v">${actualNum2(x.st.leads)}</div><div class="l">Leads</div></div>
-          <div class="m"><div class="v">${actualNum2(x.st.closed)}</div><div class="l">Close</div></div>
-          <div class="m"><div class="v">${actualNum2(x.st.pax)}</div><div class="l">Pax</div></div>
-          <div class="m"><div class="v">${x.rate}%</div><div class="l">Kadar</div></div>
-        </div>
-        <div class="prog"><div class="row"><span>Jualan vs sasaran</span><span>${actualRM2(x.st.sales)} / ${actualRM2(Math.round(perTgt))}</span></div><div class="bar"><div style="width:${Math.min(100,x.pc)}%"></div></div></div>
-      </div>`;
-    }).join('');
+    const rankTier = rank => rank===1?' rank-1':(rank===2?' rank-2':(rank===3?' rank-3':''));
 
-    const cards = ranked.map((x,idx) => `
-      <div class="agent-card-v14">
-        <div class="num">#${idx+1}</div>
+    const cards = ranked.map((x,idx) => {
+      const rank = idx+1;
+      return `
+      <div class="agent-card-v14${rankTier(rank)}">
+        <div class="num">#${rank}</div>
         <div class="top">${agentAvatar(x.name, avOf(x.name), 54)}
           <div style="min-width:0;flex:1"><div class="name">${esc(x.name)}</div><div class="sub">${esc(x.u.cawangan || '—')}</div><div class="tag">${teamTone(x.pc)}</div></div>
         </div>
@@ -4339,17 +4451,16 @@ else init();
           <div class="stat"><div class="v">${actualNum2(x.st.pax)}</div><div class="l">Pax</div></div>
           <div class="stat"><div class="v">${x.rate}%</div><div class="l">Kadar</div></div>
         </div>
-        <div class="bottom"><div><div class="lb">Jualan semasa</div><div class="val">${actualRM2(x.st.sales)}</div></div><div style="text-align:right"><div class="lb">Sasaran agent</div><div class="lb" style="font-size:14px;color:#0f172a">${actualRM2(Math.round(perTgt))}</div></div></div>
+        <div class="bottom"><div class="lb">Jualan semasa</div><div class="val">${actualRM2(x.st.sales)}</div></div>
         <div class="progress"><div class="row"><span>Progress ke sasaran</span><span>${x.pc}%</span></div><div class="bar"><div style="width:${Math.min(100,x.pc)}%"></div></div></div>
-      </div>`).join('');
+      </div>`;
+    }).join('');
 
     $('pg-team').innerHTML = `<div class="wrap18">
       <div class="team-hero">
-        <div class="team-hero-top">
-          <div><div class="team-hero-title">Prestasi Pasukan — ${MON[c.mo]} ${c.yr}</div><div class="team-hero-sub">Ranking live ikut jualan sebenar untuk hidupkan persaingan antara agent.</div></div>
-          <div>${chips}</div>
-        </div>
-        <div class="team-pills"><div class="hero-pill">${ranked.length} agent dipaparkan</div><div class="hero-pill">Sasaran seorang: ${actualRM2(Math.round(perTgt))}</div><div class="hero-pill">Jumlah pax: ${actualNum2(totals.pax)}</div></div>
+        <div class="team-hero-title">Prestasi Pasukan — ${MON[c.mo]} ${c.yr}</div>
+        <div class="team-hero-sub">Ranking live ikut jualan sebenar · ${ranked.length} agent · Sasaran ${actualRM2(Math.round(perTgt))} seorang · ${actualNum2(totals.pax)} pax bulan ini</div>
+        <div class="team-pills">${chips}</div>
         <div class="team-summary-v14">
           <div class="box"><div class="lb">Jumlah Jualan Pasukan</div><div class="val">${actualRM2(totals.sales)}</div></div>
           <div class="box"><div class="lb">Jumlah Leads</div><div class="val">${actualNum2(totals.leads)}</div></div>
@@ -4358,15 +4469,13 @@ else init();
         </div>
       </div>
       <div class="team-stage">
-        ${top3.length ? `<div class="team-podium-v14">${podium}</div>` : ''}
-        ${ranked.length ? `<div class="team-grid-v14">${cards}</div>` : '<div class="card empty"><div class="empty-t">Tiada agent ditemui</div><div class="empty-s">Cuba tukar penapis zon anda</div></div>'}
+        ${ranked.length ? `<div class="team-grid-v14">${cards}</div>` : '<div class="card empty"><div class="empty-t">Tiada agent ditemui</div><div class="empty-s">Cuba tukar filter zon anda</div></div>'}
       </div>
     </div>`;
   };
-  if (window.PAGES && PAGES.team) PAGES.team.r = window.renderTeam;
-  if (window.S && S.page === 'team' && typeof render === 'function') { try { render(); } catch(e){} }
 })();
 </script>
+<script src="embed.js"></script>
 
 </body>
 </html>
